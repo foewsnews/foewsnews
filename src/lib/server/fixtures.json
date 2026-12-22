@@ -1,0 +1,1464 @@
+{
+  "authors": [
+    {
+      "name": "John Doe",
+      "id": "john-doe",
+      "avatar": "camellia",
+      "guest": false
+    },
+    {
+      "name": "Dave Wilson",
+      "id": "dave-wilson",
+      "avatar": "coil",
+      "guest": false
+    },
+    {
+      "name": "Maya Chen",
+      "id": "maya-chen",
+      "avatar": "kanzan",
+      "guest": false
+    },
+    {
+      "name": "Theo Park",
+      "id": "theo-park",
+      "avatar": "diode",
+      "guest": false
+    },
+    {
+      "name": "Lucia Costa",
+      "id": "lucia-costa",
+      "avatar": "bellflower-blue",
+      "guest": false
+    },
+    {
+      "name": "Rafael Silva",
+      "id": "rafael-silva",
+      "avatar": "chestnut",
+      "guest": false
+    },
+    {
+      "name": "Elena Fischer",
+      "id": "elena-fischer",
+      "avatar": "resistor",
+      "guest": false
+    },
+    {
+      "name": "Alex Morgan",
+      "id": "alex-morgan",
+      "avatar": "peony",
+      "guest": false
+    },
+    {
+      "name": "Amara Okafor",
+      "id": "amara-okafor",
+      "avatar": "trout-lily",
+      "guest": false
+    },
+    {
+      "name": "Kofi Mensah",
+      "id": "kofi-mensah",
+      "avatar": "cypress",
+      "guest": false
+    },
+    {
+      "name": "Priya Nair",
+      "id": "priya-nair",
+      "avatar": "orchid",
+      "guest": true
+    },
+    {
+      "name": "Kenji Sato",
+      "id": "kenji-sato",
+      "avatar": "fir",
+      "guest": false
+    },
+    {
+      "name": "Jordan Blake",
+      "id": "jordan-blake",
+      "avatar": "capacitor",
+      "guest": true
+    },
+    {
+      "name": "Isla Bennett",
+      "id": "isla-bennett",
+      "avatar": "iris",
+      "guest": false
+    },
+    {
+      "name": "Foews Editorial",
+      "id": "foews-editorial",
+      "avatar": "ginkgo",
+      "guest": false
+    }
+  ],
+  "stories": [
+    {
+      "id": 100,
+      "title": "A closer look at memory-safe language design",
+      "excerpt": "A technical examination of type systems, ownership, compiler guarantees, and the trade-offs involved in building reliable software.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of World.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "global",
+      "topic": "languages",
+      "topicLabel": "Languages",
+      "team": "Language Engineering",
+      "published": "12 minutes ago",
+      "readTime": "8 min read",
+      "likes": 268,
+      "liked": false,
+      "by": "john-doe",
+      "cover": "bellflower-blue",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+          "https://doc.rust-lang.org/reference/type-system.html",
+          "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 101,
+      "title": "The next generation of operating systems",
+      "excerpt": "An investigation into kernel architecture, concurrency, isolation, and the engineering decisions behind more predictable computing systems.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of World.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "global",
+      "topic": "systems",
+      "topicLabel": "Systems",
+      "team": "Systems Engineering",
+      "published": "20 minutes ago",
+      "readTime": "7 min read",
+      "likes": 315,
+      "liked": false,
+      "by": "dave-wilson",
+      "cover": "coil",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://docs.sel4.systems/",
+          "https://docs.kernel.org/",
+          "https://pubs.opengroup.org/onlinepubs/9799919799/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 102,
+      "title": "Reverse engineering an unexpected performance bottleneck",
+      "excerpt": "A reproducible experiment investigates profiling results, implementation details, and an optimization that produces surprising results.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of World.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "global",
+      "topic": "hacks",
+      "topicLabel": "Hacks",
+      "team": "Independent Research",
+      "published": "28 minutes ago",
+      "readTime": "6 min read",
+      "likes": 362,
+      "liked": false,
+      "by": "john-doe",
+      "cover": "spider-lily",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 103,
+      "title": "RISC-V and the future of extensible processor design",
+      "excerpt": "Architecture specifications and implementation experiments reveal the trade-offs behind instruction sets, execution units, and silicon efficiency.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of World.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "global",
+      "topic": "processors",
+      "topicLabel": "Processors",
+      "team": "Hardware Analysis",
+      "published": "36 minutes ago",
+      "readTime": "5 min read",
+      "likes": 38,
+      "liked": false,
+      "by": "dave-wilson",
+      "cover": "maple",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 104,
+      "title": "Revisiting capability-based security boundaries",
+      "excerpt": "A technical review of privilege separation, isolation guarantees, attack surfaces, and the assumptions that determine system security.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of World.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "global",
+      "topic": "security",
+      "topicLabel": "Security",
+      "team": "Security Research",
+      "published": "44 minutes ago",
+      "readTime": "4 min read",
+      "likes": 85,
+      "liked": false,
+      "by": "john-doe",
+      "cover": "photoresistor",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 105,
+      "title": "Smaller inference engines challenge conventional runtimes",
+      "excerpt": "Engineers examine model execution, memory requirements, and optimized inference pipelines for constrained computing environments.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of World.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "global",
+      "topic": "ai",
+      "topicLabel": "AI",
+      "team": "Applied Computing",
+      "published": "52 minutes ago",
+      "readTime": "11 min read",
+      "likes": 132,
+      "liked": false,
+      "by": "dave-wilson",
+      "cover": "kanzan",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 106,
+      "title": "A closer look at memory-safe language design in North America",
+      "excerpt": "A technical examination of type systems, ownership, compiler guarantees, and the trade-offs involved in building reliable software.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of North America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "na",
+      "topic": "languages",
+      "topicLabel": "Languages",
+      "team": "Language Engineering",
+      "published": "12 minutes ago",
+      "readTime": "10 min read",
+      "likes": 179,
+      "liked": false,
+      "by": "maya-chen",
+      "cover": "ginkgo",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+          "https://doc.rust-lang.org/reference/type-system.html",
+          "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 107,
+      "title": "The next generation of operating systems in North America",
+      "excerpt": "An investigation into kernel architecture, concurrency, isolation, and the engineering decisions behind more predictable computing systems.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of North America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "na",
+      "topic": "systems",
+      "topicLabel": "Systems",
+      "team": "Systems Engineering",
+      "published": "20 minutes ago",
+      "readTime": "9 min read",
+      "likes": 226,
+      "liked": false,
+      "by": "theo-park",
+      "cover": "ceramic",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://docs.sel4.systems/",
+          "https://docs.kernel.org/",
+          "https://pubs.opengroup.org/onlinepubs/9799919799/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 108,
+      "title": "Inside the engineering of next-generation silicon in North America",
+      "excerpt": "An examination of fabrication constraints, packaging approaches, and the physical limitations that shape high-performance processor design.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of North America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "na",
+      "topic": "silicon",
+      "topicLabel": "Silicon",
+      "team": "Silicon Research",
+      "published": "28 minutes ago",
+      "readTime": "8 min read",
+      "likes": 273,
+      "liked": false,
+      "by": "maya-chen",
+      "cover": "oak",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 109,
+      "title": "Hardening software supply chains against new threats in North America",
+      "excerpt": "Researchers explore reproducible builds, dependency integrity, and verification strategies for protecting critical software infrastructure.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of North America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "na",
+      "topic": "cybersecurity",
+      "topicLabel": "Cybersecurity",
+      "team": "Security Research",
+      "published": "36 minutes ago",
+      "readTime": "7 min read",
+      "likes": 320,
+      "liked": false,
+      "by": "theo-park",
+      "cover": "cypress",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 110,
+      "title": "Smaller inference engines challenge conventional runtimes in North America",
+      "excerpt": "Engineers examine model execution, memory requirements, and optimized inference pipelines for constrained computing environments.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of North America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "na",
+      "topic": "ai",
+      "topicLabel": "AI",
+      "team": "Applied Computing",
+      "published": "44 minutes ago",
+      "readTime": "6 min read",
+      "likes": 367,
+      "liked": false,
+      "by": "maya-chen",
+      "cover": "capacitor",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 111,
+      "title": "Reducing latency across distributed cloud infrastructure in North America",
+      "excerpt": "A technical study of data locality, scheduling, networking, and resource isolation across large-scale computing environments.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of North America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "na",
+      "topic": "cloud",
+      "topicLabel": "Cloud",
+      "team": "Infrastructure Engineering",
+      "published": "52 minutes ago",
+      "readTime": "5 min read",
+      "likes": 43,
+      "liked": false,
+      "by": "theo-park",
+      "cover": "rose",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 112,
+      "title": "The tools powering a new generation of developers in South America",
+      "excerpt": "A regional engineering review explores accessible development environments, compiler tooling, and projects expanding open computing.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of South America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "sa",
+      "topic": "programming",
+      "topicLabel": "Programming",
+      "team": "Developer Research",
+      "published": "12 minutes ago",
+      "readTime": "4 min read",
+      "likes": 90,
+      "liked": false,
+      "by": "lucia-costa",
+      "cover": "anemone",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://docs.python.org/3/",
+          "https://code.visualstudio.com/docs",
+          "https://gcc.gnu.org/onlinedocs/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 113,
+      "title": "Open hardware designs move beyond the prototype stage in South America",
+      "excerpt": "Independent builders examine board layouts, embedded firmware, documentation, and manufacturing constraints in community-driven hardware.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of South America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "sa",
+      "topic": "openhardware",
+      "topicLabel": "Open Hardware",
+      "team": "Open Hardware Research",
+      "published": "20 minutes ago",
+      "readTime": "11 min read",
+      "likes": 137,
+      "liked": false,
+      "by": "rafael-silva",
+      "cover": "resistor",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://docs.arduino.cc/",
+          "https://docs.kicad.org/",
+          "https://www.oshwa.org/definition/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 114,
+      "title": "Building resilient networks beyond major urban centres in South America",
+      "excerpt": "An investigation into network architecture, low-cost infrastructure, and practical approaches to maintaining reliable connections.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of South America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "sa",
+      "topic": "connectivity",
+      "topicLabel": "Connectivity",
+      "team": "Network Engineering",
+      "published": "28 minutes ago",
+      "readTime": "10 min read",
+      "likes": 184,
+      "liked": false,
+      "by": "lucia-costa",
+      "cover": "chestnut",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 115,
+      "title": "Robotics research tackles real-world control problems in South America",
+      "excerpt": "Engineers investigate control loops, embedded computation, sensor fusion, and the reliability challenges of autonomous machines.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of South America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "sa",
+      "topic": "robotics",
+      "topicLabel": "Robotics",
+      "team": "Robotics Research",
+      "published": "36 minutes ago",
+      "readTime": "9 min read",
+      "likes": 231,
+      "liked": false,
+      "by": "rafael-silva",
+      "cover": "diode",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 116,
+      "title": "New approaches to dependable data infrastructure in South America",
+      "excerpt": "A study of distributed storage, integrity checks, data locality, and the practical constraints of maintaining dependable systems.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of South America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "sa",
+      "topic": "data",
+      "topicLabel": "Data",
+      "team": "Data Engineering",
+      "published": "44 minutes ago",
+      "readTime": "8 min read",
+      "likes": 278,
+      "liked": false,
+      "by": "lucia-costa",
+      "cover": "burr",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 117,
+      "title": "Smaller inference engines challenge conventional runtimes in South America",
+      "excerpt": "Engineers examine model execution, memory requirements, and optimized inference pipelines for constrained computing environments.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of South America.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "sa",
+      "topic": "ai",
+      "topicLabel": "AI",
+      "team": "Applied Computing",
+      "published": "52 minutes ago",
+      "readTime": "7 min read",
+      "likes": 325,
+      "liked": false,
+      "by": "rafael-silva",
+      "cover": "orchid",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 118,
+      "title": "A closer look at memory-safe language design in Europe",
+      "excerpt": "A technical examination of type systems, ownership, compiler guarantees, and the trade-offs involved in building reliable software.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Europe.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "eu",
+      "topic": "languages",
+      "topicLabel": "Languages",
+      "team": "Language Engineering",
+      "published": "12 minutes ago",
+      "readTime": "6 min read",
+      "likes": 372,
+      "liked": false,
+      "by": "elena-fischer",
+      "cover": "peony",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+          "https://doc.rust-lang.org/reference/type-system.html",
+          "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 119,
+      "title": "The next generation of operating systems in Europe",
+      "excerpt": "An investigation into kernel architecture, concurrency, isolation, and the engineering decisions behind more predictable computing systems.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Europe.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "eu",
+      "topic": "systems",
+      "topicLabel": "Systems",
+      "team": "Systems Engineering",
+      "published": "20 minutes ago",
+      "readTime": "5 min read",
+      "likes": 48,
+      "liked": false,
+      "by": "alex-morgan",
+      "cover": "led",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://docs.sel4.systems/",
+          "https://docs.kernel.org/",
+          "https://pubs.opengroup.org/onlinepubs/9799919799/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 120,
+      "title": "Privacy engineering moves closer to the operating system in Europe",
+      "excerpt": "A technical investigation explores data minimization, local processing, application permissions, and auditable privacy boundaries.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Europe.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "eu",
+      "topic": "privacy",
+      "topicLabel": "Privacy",
+      "team": "Privacy Research",
+      "published": "28 minutes ago",
+      "readTime": "4 min read",
+      "likes": 95,
+      "liked": false,
+      "by": "elena-fischer",
+      "cover": "pine",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 121,
+      "title": "Maintaining critical open-source infrastructure in Europe",
+      "excerpt": "A look at long-term maintenance, contributor coordination, reproducible releases, and engineering practices for dependable public software.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Europe.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "eu",
+      "topic": "opensource",
+      "topicLabel": "Open Source",
+      "team": "Open Source Research",
+      "published": "36 minutes ago",
+      "readTime": "11 min read",
+      "likes": 142,
+      "liked": false,
+      "by": "alex-morgan",
+      "cover": "olives",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 122,
+      "title": "Interoperability standards face increasingly complex systems in Europe",
+      "excerpt": "Engineers examine specifications, conformance tests, compatibility constraints, and the work required to make implementations agree.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Europe.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "eu",
+      "topic": "standards",
+      "topicLabel": "Standards",
+      "team": "Standards Research",
+      "published": "44 minutes ago",
+      "readTime": "10 min read",
+      "likes": 189,
+      "liked": false,
+      "by": "elena-fischer",
+      "cover": "transistor",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 123,
+      "title": "RISC-V and the future of extensible processor design in Europe",
+      "excerpt": "Architecture specifications and implementation experiments reveal the trade-offs behind instruction sets, execution units, and silicon efficiency.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Europe.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "eu",
+      "topic": "processors",
+      "topicLabel": "Processors",
+      "team": "Hardware Analysis",
+      "published": "52 minutes ago",
+      "readTime": "9 min read",
+      "likes": 236,
+      "liked": false,
+      "by": "alex-morgan",
+      "cover": "alder",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 124,
+      "title": "Building resilient networks beyond major urban centres in Africa",
+      "excerpt": "An investigation into network architecture, low-cost infrastructure, and practical approaches to maintaining reliable connections.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Africa.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "af",
+      "topic": "connectivity",
+      "topicLabel": "Connectivity",
+      "team": "Network Engineering",
+      "published": "12 minutes ago",
+      "readTime": "8 min read",
+      "likes": 283,
+      "liked": false,
+      "by": "amara-okafor",
+      "cover": "fir",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://www.rfc-editor.org/rfc/rfc8200",
+          "https://www.rfc-editor.org/rfc/rfc9000",
+          "https://www.internetsociety.org/issues/community-networks/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 125,
+      "title": "Open hardware designs move beyond the prototype stage in Africa",
+      "excerpt": "Independent builders examine board layouts, embedded firmware, documentation, and manufacturing constraints in community-driven hardware.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Africa.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "af",
+      "topic": "openhardware",
+      "topicLabel": "Open Hardware",
+      "team": "Open Hardware Research",
+      "published": "20 minutes ago",
+      "readTime": "7 min read",
+      "likes": 330,
+      "liked": false,
+      "by": "kofi-mensah",
+      "cover": "trout-lily",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://docs.arduino.cc/",
+          "https://docs.kicad.org/",
+          "https://www.oshwa.org/definition/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 126,
+      "title": "Efficient mobile computing beyond flagship hardware in Africa",
+      "excerpt": "A technical look at power management, offline-first software, memory constraints, and dependable applications on lower-power devices.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Africa.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "af",
+      "topic": "mobile",
+      "topicLabel": "Mobile",
+      "team": "Mobile Engineering",
+      "published": "28 minutes ago",
+      "readTime": "6 min read",
+      "likes": 377,
+      "liked": false,
+      "by": "amara-okafor",
+      "cover": "bamboo",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 127,
+      "title": "Designing dependable infrastructure under real constraints in Africa",
+      "excerpt": "A systems-level investigation of power, networks, hardware availability, and the trade-offs involved in maintaining reliable services.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Africa.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "af",
+      "topic": "infrastructure",
+      "topicLabel": "Infrastructure",
+      "team": "Infrastructure Research",
+      "published": "36 minutes ago",
+      "readTime": "5 min read",
+      "likes": 53,
+      "liked": false,
+      "by": "kofi-mensah",
+      "cover": "iris",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 128,
+      "title": "Smaller inference engines challenge conventional runtimes in Africa",
+      "excerpt": "Engineers examine model execution, memory requirements, and optimized inference pipelines for constrained computing environments.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Africa.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "af",
+      "topic": "ai",
+      "topicLabel": "AI",
+      "team": "Applied Computing",
+      "published": "44 minutes ago",
+      "readTime": "4 min read",
+      "likes": 100,
+      "liked": false,
+      "by": "amara-okafor",
+      "cover": "bellflower",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 129,
+      "title": "Revisiting capability-based security boundaries in Africa",
+      "excerpt": "A technical review of privilege separation, isolation guarantees, attack surfaces, and the assumptions that determine system security.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Africa.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "af",
+      "topic": "security",
+      "topicLabel": "Security",
+      "team": "Security Research",
+      "published": "52 minutes ago",
+      "readTime": "11 min read",
+      "likes": 147,
+      "liked": false,
+      "by": "kofi-mensah",
+      "cover": "camellia",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 130,
+      "title": "RISC-V and the future of extensible processor design in Asia",
+      "excerpt": "Architecture specifications and implementation experiments reveal the trade-offs behind instruction sets, execution units, and silicon efficiency.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Asia.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "asia",
+      "topic": "processors",
+      "topicLabel": "Processors",
+      "team": "Hardware Analysis",
+      "published": "12 minutes ago",
+      "readTime": "10 min read",
+      "likes": 194,
+      "liked": false,
+      "by": "priya-nair",
+      "cover": "olive-gold",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://riscv.org/",
+          "https://docs.riscv.org/",
+          "https://riscv.github.io/riscv-isa-manual/snapshot/unprivileged/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 131,
+      "title": "Robotics research tackles real-world control problems in Asia",
+      "excerpt": "Engineers investigate control loops, embedded computation, sensor fusion, and the reliability challenges of autonomous machines.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Asia.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "asia",
+      "topic": "robotics",
+      "topicLabel": "Robotics",
+      "team": "Robotics Research",
+      "published": "20 minutes ago",
+      "readTime": "9 min read",
+      "likes": 241,
+      "liked": false,
+      "by": "kenji-sato",
+      "cover": "poppy",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": ["https://docs.ros.org/", "https://control.ros.org/", "https://gazebosim.org/docs/"],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 132,
+      "title": "Smaller inference engines challenge conventional runtimes in Asia",
+      "excerpt": "Engineers examine model execution, memory requirements, and optimized inference pipelines for constrained computing environments.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Asia.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "asia",
+      "topic": "ai",
+      "topicLabel": "AI",
+      "team": "Applied Computing",
+      "published": "28 minutes ago",
+      "readTime": "8 min read",
+      "likes": 288,
+      "liked": false,
+      "by": "priya-nair",
+      "cover": "cedar",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 133,
+      "title": "The next generation of operating systems in Asia",
+      "excerpt": "An investigation into kernel architecture, concurrency, isolation, and the engineering decisions behind more predictable computing systems.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Asia.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "asia",
+      "topic": "systems",
+      "topicLabel": "Systems",
+      "team": "Systems Engineering",
+      "published": "36 minutes ago",
+      "readTime": "7 min read",
+      "likes": 335,
+      "liked": false,
+      "by": "kenji-sato",
+      "cover": "dogtooth",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 134,
+      "title": "Automation changes the economics of hardware manufacturing in Asia",
+      "excerpt": "An engineering analysis explores robotics, inspection systems, fabrication yield, and the interaction between software and production.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Asia.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "asia",
+      "topic": "manufacturing",
+      "topicLabel": "Manufacturing",
+      "team": "Manufacturing Research",
+      "published": "44 minutes ago",
+      "readTime": "6 min read",
+      "likes": 382,
+      "liked": false,
+      "by": "priya-nair",
+      "cover": "willow",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 135,
+      "title": "New network architectures target difficult performance limits in Asia",
+      "excerpt": "A closer look at routing, transport protocols, congestion control, and implementation decisions that influence network performance.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Asia.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "asia",
+      "topic": "networks",
+      "topicLabel": "Networks",
+      "team": "Network Research",
+      "published": "52 minutes ago",
+      "readTime": "5 min read",
+      "likes": 58,
+      "liked": false,
+      "by": "kenji-sato",
+      "cover": "sakura",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 136,
+      "title": "Engineering more efficient climate-monitoring systems in Oceania",
+      "excerpt": "Researchers investigate sensor networks, low-power computing, data quality, and the infrastructure needed for environmental monitoring.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Oceania.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "oc",
+      "topic": "climatetech",
+      "topicLabel": "Climate Tech",
+      "team": "Climate Technology Research",
+      "published": "12 minutes ago",
+      "readTime": "4 min read",
+      "likes": 105,
+      "liked": false,
+      "by": "jordan-blake",
+      "cover": "bleeding-heart",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://gml.noaa.gov/ccgg/trends/",
+          "https://science.nasa.gov/climate-change/",
+          "https://wmo.int/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 137,
+      "title": "New network architectures target difficult performance limits in Oceania",
+      "excerpt": "A closer look at routing, transport protocols, congestion control, and implementation decisions that influence network performance.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Oceania.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "oc",
+      "topic": "networks",
+      "topicLabel": "Networks",
+      "team": "Network Research",
+      "published": "20 minutes ago",
+      "readTime": "11 min read",
+      "likes": 152,
+      "liked": false,
+      "by": "isla-bennett",
+      "cover": "magnolia",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://www.rfc-editor.org/rfc/rfc9000",
+          "https://www.rfc-editor.org/rfc/rfc9293",
+          "https://www.rfc-editor.org/rfc/rfc9438"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 138,
+      "title": "Open hardware designs move beyond the prototype stage in Oceania",
+      "excerpt": "Independent builders examine board layouts, embedded firmware, documentation, and manufacturing constraints in community-driven hardware.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Oceania.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "oc",
+      "topic": "openhardware",
+      "topicLabel": "Open Hardware",
+      "team": "Open Hardware Research",
+      "published": "28 minutes ago",
+      "readTime": "10 min read",
+      "likes": 199,
+      "liked": false,
+      "by": "jordan-blake",
+      "cover": "cherry",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 139,
+      "title": "Revisiting capability-based security boundaries in Oceania",
+      "excerpt": "A technical review of privilege separation, isolation guarantees, attack surfaces, and the assumptions that determine system security.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Oceania.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "oc",
+      "topic": "security",
+      "topicLabel": "Security",
+      "team": "Security Research",
+      "published": "36 minutes ago",
+      "readTime": "9 min read",
+      "likes": 246,
+      "liked": false,
+      "by": "isla-bennett",
+      "cover": "acacia",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 140,
+      "title": "Robotics research tackles real-world control problems in Oceania",
+      "excerpt": "Engineers investigate control loops, embedded computation, sensor fusion, and the reliability challenges of autonomous machines.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Oceania.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "oc",
+      "topic": "robotics",
+      "topicLabel": "Robotics",
+      "team": "Robotics Research",
+      "published": "44 minutes ago",
+      "readTime": "8 min read",
+      "likes": 293,
+      "liked": false,
+      "by": "jordan-blake",
+      "cover": "blossom",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 141,
+      "title": "Smaller inference engines challenge conventional runtimes in Oceania",
+      "excerpt": "Engineers examine model execution, memory requirements, and optimized inference pipelines for constrained computing environments.",
+      "body": [
+        "The central question is which guarantees an implementation actually provides. The engineering choices are considered through the perspective of Oceania.",
+        "Reproducibility remains essential. Reports should identify the hardware, software versions, configuration, and methodology used to obtain a result.",
+        "Implementation quality, maintenance costs, compatibility, and real engineering constraints all shape how useful a technical approach will be."
+      ],
+      "region": "oc",
+      "topic": "ai",
+      "topicLabel": "AI",
+      "team": "Applied Computing",
+      "published": "52 minutes ago",
+      "readTime": "7 min read",
+      "likes": 340,
+      "liked": false,
+      "by": "isla-bennett",
+      "cover": "tiger-lily",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 5000,
+      "title": "Inside the Kernel: What Microkernel Engineering Actually Costs",
+      "excerpt": "A Foews investigation into the architectural trade-offs behind small kernels, formal verification, device drivers, and dependable system boundaries.",
+      "body": [
+        "Microkernels are frequently presented as a clean architectural answer to a complicated engineering problem. Their appeal is understandable: move services out of privileged execution, reduce the trusted computing base, and create boundaries that can be reasoned about independently.",
+        "The practical cost is less glamorous. Interprocess communication, service restart semantics, capability management, driver isolation, and debugging across address-space boundaries all introduce design work. Optimizing one path can make another less predictable, while an abstraction that simplifies the kernel may complicate the surrounding system.",
+        "A serious comparison therefore has to examine more than kernel size or a single benchmark. It needs to document what runs in user space, how failures propagate, how drivers are maintained, and which security guarantees are enforced by design rather than policy.",
+        "The most useful question is not whether microkernels are universally superior. It is which workloads and threat models justify their additional engineering costs, and whether the implementation provides the evidence needed to support those claims."
+      ],
+      "region": "originals",
+      "topic": "originals",
+      "topicLabel": "Foews Originals",
+      "team": "Foews Editorial",
+      "published": "Today",
+      "readTime": "12 min read",
+      "likes": 0,
+      "liked": false,
+      "by": "maya-chen",
+      "cover": "beech",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": ["https://sel4.systems/", "https://docs.sel4.systems/", "https://docs.kernel.org/"],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 5001,
+      "title": "Designing Reliable Software Under Severe Constraints",
+      "excerpt": "An editorial analysis of memory budgets, testing discipline, long-term maintenance, and the decisions behind dependable software.",
+      "body": [
+        "Software built for strict memory and latency limits benefits from measurable budgets. Teams need to know what they can spend on allocation, scheduling, communication, and recovery before implementation choices become difficult to change.",
+        "Clear invariants and focused tests make low-level systems easier to maintain as they grow. The important boundaries should be explicit enough that engineers can review the reasoning without relying on one person's memory.",
+        "Performance claims should remain reproducible. Workload, configuration, compiler, hardware, and measurement method all affect a result and belong alongside the reported numbers.",
+        "Reliable software depends on constraints, invariants, and claims that can be checked. Documenting those decisions throughout a system's life helps engineering teams make trade-offs they can explain and revisit."
+      ],
+      "region": "originals",
+      "topic": "originals",
+      "topicLabel": "Foews Originals",
+      "team": "Foews Editorial",
+      "published": "Yesterday",
+      "readTime": "9 min read",
+      "likes": 0,
+      "liked": false,
+      "by": "foews-editorial",
+      "cover": "capacitor",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+          "https://doc.rust-lang.org/book/",
+          "https://docs.kernel.org/dev-tools/testing-overview.html"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 5002,
+      "title": "The Benchmark Trap: When Faster Numbers Mislead Engineers",
+      "excerpt": "An original editorial investigation into benchmark selection, compiler flags, measurement noise, and the temptation to turn a narrow performance result into a sweeping claim.",
+      "body": [
+        "Benchmarks are essential tools, but they are not neutral summaries of reality. Workload selection, warm-up behaviour, CPU frequency, cache state, compiler configuration, and measurement overhead can materially change the result.",
+        "A convincing report documents the environment and explains why the workload represents the problem under discussion. It also reports limitations and investigates outliers instead of removing inconvenient measurements without justification.",
+        "Comparisons become especially fragile when one implementation receives careful tuning while another is measured with defaults. A meaningful experiment gives each candidate comparable treatment and makes the methodology available for independent reproduction.",
+        "Foews recommends treating every performance headline as the beginning of an investigation. The benchmark is evidence, not the conclusion."
+      ],
+      "region": "originals",
+      "topic": "originals",
+      "topicLabel": "Foews Originals",
+      "team": "Foews Editorial",
+      "published": "2 days ago",
+      "readTime": "11 min read",
+      "likes": 0,
+      "liked": false,
+      "by": "elena-fischer",
+      "cover": "lycoris",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://www.spec.org/cpu2017/Docs/",
+          "https://github.com/google/benchmark",
+          "https://llvm.org/docs/Benchmarking.html"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 5003,
+      "title": "Beyond the Specification: How Hardware Features Reach Real Software",
+      "excerpt": "An original report examining the chain from instruction-set specifications to compiler support, kernel integration, diagnostics, and applications that actually benefit.",
+      "body": [
+        "A hardware feature can be correctly specified, implemented in silicon, and still provide little practical benefit to most software. The feature must pass through several independent layers before application developers can rely on it.",
+        "Compilers need appropriate code generation and feature detection. Operating systems need to manage capabilities and expose reliable interfaces. Libraries need usable abstractions, and applications need workloads that benefit enough to justify the implementation complexity.",
+        "The result is a coordination problem as much as a hardware problem. A successful launch depends on documentation, testing, toolchain maturity, and compatibility across the environments developers actually use.",
+        "Evaluating a new feature therefore requires evidence from the whole stack rather than an isolated specification or theoretical peak-performance figure."
+      ],
+      "region": "originals",
+      "topic": "originals",
+      "topicLabel": "Foews Originals",
+      "team": "Foews Editorial",
+      "published": "4 days ago",
+      "readTime": "10 min read",
+      "likes": 0,
+      "liked": false,
+      "by": "theo-park",
+      "cover": "coil",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://docs.riscv.org/",
+          "https://gcc.gnu.org/onlinedocs/",
+          "https://docs.kernel.org/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 5004,
+      "title": "The Maintenance Debt Behind Critical Open-Source Infrastructure",
+      "excerpt": "A Foews editorial investigation into maintainer capacity, release processes, security response, and the hidden engineering work that keeps foundational software dependable.",
+      "body": [
+        "Critical open-source infrastructure depends on people who review patches, handle regressions, investigate security reports, maintain build systems, and preserve compatibility over time. These responsibilities continue long after the initial implementation is celebrated.",
+        "The health of a project is difficult to measure through commit counts alone. Review queues, release discipline, contributor concentration, test coverage, and the ability to respond to vulnerabilities reveal much more about operational resilience.",
+        "Sustainable maintenance requires funding, clear ownership, manageable release practices, and ways for new contributors to learn the codebase. Without those foundations, even technically excellent software can accumulate risks that are difficult to see from the outside.",
+        "This investigation argues for treating maintenance capacity as an engineering property rather than an administrative detail."
+      ],
+      "region": "originals",
+      "topic": "originals",
+      "topicLabel": "Foews Originals",
+      "team": "Foews Editorial",
+      "published": "1 week ago",
+      "readTime": "13 min read",
+      "likes": 0,
+      "liked": false,
+      "by": "jordan-blake",
+      "cover": "cypress",
+      "verification": {
+        "verifier": "Foews Fact-Check Team",
+        "date": "25 Oct 2026, 12:42 UTC",
+        "links": [
+          "https://www.bestpractices.dev/en",
+          "https://securityscorecards.dev/",
+          "https://openssf.org/"
+        ],
+        "files": []
+      },
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 9001,
+      "title": "Tracing a concurrency bug through the scheduler",
+      "excerpt": "A technical post following a scheduling issue through a reproducible test and a detailed investigation of thread interactions.",
+      "body": [
+        "A concurrency failure can appear only under a particular scheduling interleaving, making it difficult to reproduce with ordinary test runs.",
+        "A useful investigation starts by reducing the failing case, recording the relevant runtime conditions, and identifying the invariants the scheduler is expected to preserve.",
+        "Reducing the failing case and recording the runtime conditions makes the scheduler's expected invariants easier to inspect."
+      ],
+      "region": "account",
+      "topic": "systems",
+      "topicLabel": "Systems",
+      "team": "Personal Posts",
+      "published": "Yesterday",
+      "readTime": "7 min read",
+      "likes": 0,
+      "liked": false,
+      "by": "maya-chen",
+      "cover": "ginkgo",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 9002,
+      "title": "A practical experiment with compiler diagnostics",
+      "excerpt": "An engineering note exploring clearer diagnostics, smaller test cases, and a repeatable workflow for locating compiler errors.",
+      "body": [
+        "Compiler diagnostics are most useful when they identify the violated rule and explain how the programmer reached the problematic state.",
+        "Small reproductions make this process easier. They reduce unrelated complexity, shorten test cycles, and help identify which assumptions are essential to the failure.",
+        "Focused examples help engineers compare diagnostic quality across compilers and language versions."
+      ],
+      "region": "account",
+      "topic": "languages",
+      "topicLabel": "Languages",
+      "team": "Personal Posts",
+      "published": "3 days ago",
+      "readTime": "5 min read",
+      "likes": 0,
+      "liked": false,
+      "by": "maya-chen",
+      "cover": "anemone",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    },
+    {
+      "id": 9003,
+      "title": "Notes on predictable memory allocation",
+      "excerpt": "An engineering note examining allocation patterns, fragmentation, and strategies for making memory usage easier to reason about.",
+      "body": [
+        "Predictable memory use depends on more than choosing an allocator. Lifetime management, allocation patterns, fragmentation, and concurrent access all contribute to behaviour under load.",
+        "A useful experiment measures steady-state and worst-case behaviour separately, while documenting the workload and configuration.",
+        "Clear measurements help teams compare allocation strategies under realistic workloads."
+      ],
+      "region": "account",
+      "topic": "systems",
+      "topicLabel": "Systems",
+      "team": "Personal Posts",
+      "published": "1 week ago",
+      "readTime": "9 min read",
+      "likes": 0,
+      "liked": false,
+      "by": "maya-chen",
+      "cover": "diode",
+      "verification": null,
+      "files": [],
+      "resources": [],
+      "deleted": false
+    }
+  ]
+}

@@ -1,13 +1,13 @@
-// See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
+import type { Newsroom } from '$lib/server/port'
 declare global {
-	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
-	}
+  namespace App {
+    interface PageState {
+      first?: string
+      last?: string
+    }
+    interface Locals {
+      newsroom: Newsroom
+    }
+  }
 }
-
-export {};
+export {}

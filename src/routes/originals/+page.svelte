@@ -1,0 +1,34 @@
+<script lang="ts">
+  import { access, plans } from '$lib/domain'
+  import Hero from '$lib/ui/Hero.svelte'
+  import Feed from '$lib/reading/Feed.svelte'
+  import Teasers from '$lib/membership/Teasers.svelte'
+  import type { PageProps } from './$types'
+  let { data }: PageProps = $props()
+  const originals = $derived(data.stories.filter((a) => a.region === 'originals'))
+</script>
+
+<svelte:head><title>Originals • Foews</title></svelte:head>
+<Hero
+  title="Foews Originals"
+  section="originals"
+  subtitle="Investigations and interviews from the Foews editorial team."
+/>
+<div class="section">
+  {#if access(data.viewer).originals}
+    <Feed stories={originals} user={data.viewer} />
+  {:else}
+    <div class="panel row">
+      <h2>Read every Original</h2>
+      <a class="pill primary" href="/membership">Get Plus for {plans.plus.price} a month</a>
+    </div>
+    <Teasers stories={data.stories} />
+  {/if}
+</div>
+
+<style>
+  .panel {
+    justify-content: space-between;
+    gap: 18px;
+  }
+</style>

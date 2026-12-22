@@ -1,0 +1,178 @@
+import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { randomUUID, randomInt, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import { promisify } from 'node:util'
+import fixtures from './fixtures.json'
+import {
+  tiers,
+  type Story,
+  type Identity,
+  type Product,
+  type Tier,
+  type Writer,
+  type Attachment
+} from '../domain'
+import { rolesFor } from './roles'
+
+const derive = promisify(scrypt)
+export async function encodePassword(value: string, salt = randomBytes(16).toString('hex')) {
+  const hash = (await derive(value, salt, 64)) as Buffer
+  return salt + '.' + hash.toString('hex')
+}
+export async function passwordMatches(value: string, encoded: string) {
+  const [salt] = encoded.split('.')
+  return timingSafeEqual(Buffer.from(await encodePassword(value, salt)), Buffer.from(encoded))
+}
+
+export type Account = Identity & {
+  id: string
+  login: string
+  label: string
+  tier: Tier
+  liked: number[]
+  hash: string
+  compact: boolean
+  excerpts: boolean
+  keys: Partial<Record<Product, string>>
+  reports: number[]
+}
+export type Entry = Omit<Story, 'writer' | 'liked' | 'excerpt'> & {
+  by: string
+  created?: number
+  body: string[]
+  excerpt?: string
+}
+export type State = {
+  active: string
+  authors: Record<string, Writer>
+  accounts: Record<string, Account>
+  posts: Entry[]
+  reports: { story: number; text: string }[]
+  seed: number
+}
+function readState(json: string): State {
+  const state: State = JSON.parse(json)
+  for (const account of Object.values(state.accounts)) {
+    account.tier = currentTier(account.tier)
+  }
+  return state
+}
+
+function currentTier(tier: Tier | 'originals'): Tier {
+  if (tier === 'originals') return 'plus'
+  if (!tiers.includes(tier)) throw new Error('Unrecognized membership in saved workspace')
+  return tier
+}
+async function initialize(): Promise<State> {
+  const authors = Object.fromEntries(
+    structuredClone(fixtures.authors as Writer[]).map((w) => [w.id, w])
+  )
+  const members = [
+    ['alex-morgan', 'alex.morgan@example.com', 'Reader'],
+    ['maya-chen', 'maya.chen@example.com', 'Administrator'],
+    ['elena-fischer', 'elena.fischer@example.com', 'Fact-checker'],
+    ['jordan-blake', 'jordan.blake@example.com', 'Guest'],
+    ['dave-wilson', 'admin@foews.example', 'Admin + fact-checker'],
+    ['theo-park', 'banned@foews.example', 'Read only']
+  ]
+  const hash = await encodePassword('Foews!Reader42')
+  const accounts: Record<string, Account> = {}
+  for (const [id, login, label] of members) {
+    accounts[id] = {
+      id,
+      login,
+      label,
+      email: login,
+      name: authors[id].name,
+      avatar: authors[id].avatar,
+      country: '',
+      phone: '',
+      tier: 'free',
+      hash,
+      keys: {},
+      liked: [],
+      compact: false,
+      excerpts: true,
+      reports: []
+    }
+  }
+  for (const person of Object.values(authors))
+    if (accounts[person.id]) person.guest = rolesFor(accounts[person.id].login).includes('guest')
+  return {
+    active: members[0][0],
+    authors,
+    accounts,
+    posts: structuredClone(fixtures.stories as Entry[]),
+    reports: [],
+    seed: randomInt(1_000_000)
+  }
+}
+type Commit<T> = { result: T; save?: boolean }
+const queue = new Map<string, Promise<void>>()
+const missing = (error: unknown) => (error as NodeJS.ErrnoException)?.code === 'ENOENT'
+
+export class Workspace {
+  private root: string
+  constructor(session: string, dir = process.env.FOEWS_DATA_DIR || join(homedir(), '.foews', 'v1')) {
+    if (!/^[a-f0-9]{64}$/.test(session)) throw new Error('Invalid workspace')
+    this.root = join(dir, session)
+  }
+  async transaction<T>(fn: (state: State) => Promise<Commit<T>>): Promise<T> {
+    const run = async () => {
+      await mkdir(this.root, { recursive: true, mode: 0o700 })
+      const file = join(this.root, 'state.json')
+      let state: State
+      let fresh = false
+      try {
+        state = readState(await readFile(file, 'utf-8'))
+      } catch (error) {
+        if (!missing(error)) throw error
+        fresh = true
+        state = await initialize()
+      }
+      const { result, save } = await fn(state)
+      if (save || fresh) {
+        const temp = file + '.' + randomUUID()
+        try {
+          await writeFile(temp, JSON.stringify(state), { mode: 0o600 })
+          await rename(temp, file)
+        } finally {
+          await rm(temp, { force: true })
+        }
+      }
+      return result
+    }
+    const task = (queue.get(this.root) ?? Promise.resolve()).then(run)
+    const tail = task.then(
+      () => {},
+      () => {}
+    )
+    queue.set(this.root, tail)
+    try {
+      return await task
+    } finally {
+      if (queue.get(this.root) === tail) queue.delete(this.root)
+    }
+  }
+  async attach(files: File[]): Promise<Attachment[]> {
+    const attachments: Attachment[] = []
+    for (const file of files) {
+      const id = randomUUID()
+      await writeFile(join(this.root, id), new Uint8Array(await file.arrayBuffer()), {
+        flag: 'wx',
+        mode: 0o600
+      })
+      attachments.push({
+        id,
+        name: file.name.replace(/[\x00-\x1f\x7f/\\]/g, '_').slice(0, 200) || 'download',
+        size: file.size
+      })
+    }
+    return attachments
+  }
+  async bytes(attachment: Attachment) {
+    const bytes = await readFile(join(this.root, attachment.id))
+    return { name: attachment.name, bytes: new Uint8Array(bytes) }
+  }
+}
