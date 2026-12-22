@@ -1,19 +1,20 @@
 <script lang="ts">
-  import { access, plans, type Story, type Viewer } from '../domain'
-  import { promotions } from './promotions'
+  import { access, type Story, type Viewer } from '../domain'
+  import { promotion } from '../art'
   import Photo from '../ui/Photo.svelte'
   import StoryCard from './StoryCard.svelte'
   import ActionDialog from './ActionDialog.svelte'
   import { afterNavigate } from '$app/navigation'
-  let { stories, user, promoSeed }: { stories: Story[]; user: Viewer; promoSeed?: number } = $props()
+  let {
+    stories,
+    user,
+    seed,
+    ads = true
+  }: { stories: Story[]; user: Viewer; seed: number; ads?: boolean } = $props()
   let open = $state<number | null>(null)
   let modal = $state<{ kind: 'report' | 'delete' | 'verify'; story: Story } | null>(null)
   const caps = $derived(access(user))
-  const slots = $derived(
-    promoSeed !== undefined && !caps.originals && !caps.readOnly
-      ? promotions(stories.length, promoSeed)
-      : null
-  )
+  const ad = $derived(ads && !caps.originals && !caps.readOnly ? promotion(stories.length, seed) : null)
   afterNavigate(() => {
     open = null
     modal = null
@@ -27,7 +28,6 @@
 />
 <div class="feed">
   {#each stories as story, i (story.id)}
-    {@const prompt = slots?.get(i + 1)}
     <StoryCard
       {story}
       {user}
@@ -38,13 +38,13 @@
         modal = { kind, story }
       }}
     />
-    {#if prompt}
+    {#if ad && i + 1 === ad.after}
       <a class="promo" href="/membership">
-        <Photo art={prompt.image} />
+        <Photo art={ad.image} />
         <div>
-          <span class="kicker">Foews {plans.plus.name}</span>
-          <strong>{prompt.message}</strong>
-          <span>Just stories for {plans.plus.price} a month.</span>
+          <span class="kicker">Foews Originals</span><strong>{ad.message}</strong><span
+            >Go ad-free from €1.99 a month.</span
+          >
         </div>
         <span class="pill">See plans</span>
       </a>
@@ -88,19 +88,9 @@
     background: linear-gradient(90deg, #09090dee, #09090dad 42%, #06060933);
     z-index: 1;
   }
-  .promo:is(:hover, :focus-visible) {
+  .promo:hover {
     --zoom: 1.06;
     border-color: var(--hover);
-  }
-  .promo:is(:hover, :focus-visible) .pill {
-    background: #281e29d9;
-    border-color: #ffb6d685;
-    color: #ffd1e7;
-    transform: translateY(-2px);
-  }
-  .promo:active {
-    transform: scale(0.994);
-    transition-duration: 90ms;
   }
   .promo div,
   .promo .pill {
@@ -123,11 +113,6 @@
     color: #ffb4d7;
   }
   .pill {
-    transition:
-      color 190ms,
-      background-color 200ms,
-      border-color 200ms,
-      transform 220ms var(--ease);
     background: #121219a6;
     backdrop-filter: blur(16px);
     border-color: #ffffff57;

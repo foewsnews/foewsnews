@@ -5,26 +5,15 @@
     label,
     placeholder,
     style,
-    problem,
-    advance
+    problem
   }: {
     value: string
     label: string
     placeholder: string
-    style: 'title' | 'body'
-    advance?: () => void
+    style: 'title' | 'summary' | 'body'
     problem?: string
   } = $props()
-  const id = $props.id()
   let area: HTMLTextAreaElement
-  export function focus() {
-    area.focus()
-  }
-  function keydown(event: KeyboardEvent) {
-    if (!advance || event.key !== 'Enter' || event.isComposing || event.shiftKey) return
-    event.preventDefault()
-    advance()
-  }
   function autosize() {
     if (!area) return
     area.style.height = 'auto'
@@ -53,14 +42,11 @@
     bind:this={area}
     bind:value
     aria-label={label}
-    aria-describedby={problem ? id : undefined}
-    enterkeyhint={advance ? 'next' : 'enter'}
-    onkeydown={keydown}
     {placeholder}
     aria-invalid={!!problem}
     spellcheck="true"
   ></textarea>
-  {#if problem}<span {id} class="error">{problem}</span>{/if}
+  {#if problem}<span class="error">{problem}</span>{/if}
 </div>
 
 <style>
@@ -83,6 +69,12 @@
     font-weight: 655;
     letter-spacing: -0.05em;
     line-height: 1.15;
+  }
+  textarea.summary {
+    font-size: clamp(18px, 2.1vw, 22px);
+    line-height: 1.55;
+    letter-spacing: -0.019em;
+    color: #d9dae4;
   }
   textarea.body {
     min-height: 220px;

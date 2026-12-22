@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { unfold } from '../ui/motion'
   import Eye from '@lucide/svelte/icons/eye'
   import EyeOff from '@lucide/svelte/icons/eye-off'
   import Key from '@lucide/svelte/icons/key-round'
@@ -59,7 +58,7 @@
   >
   {#if success}<div class="good small" role="status">Password changed.</div>{/if}
   {#if open}
-    <form class="stack" transition:unfold novalidate onsubmit={change}>
+    <form class="stack" novalidate onsubmit={change}>
       <div class="pair">
         <div class="field">
           <label for="current">Current password</label>
@@ -127,9 +126,6 @@
     gap: 8px;
     font-size: 13px;
     color: #c7c9d4;
-  }
-  li {
-    transition: color 175ms;
   }
   .trigger {
     min-height: 34px;

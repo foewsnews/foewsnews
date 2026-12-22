@@ -48,7 +48,7 @@
   {#if message}<span class={warning ? 'warn small' : 'error'} role="status">{message}</span>{/if}
   {#each files as file, i (i)}
     <button
-      class="item appear"
+      class="item"
       type="button"
       aria-label={'Remove ' + file.name}
       onclick={() => {

@@ -1,7 +1,5 @@
 <script lang="ts">
   import { onMount, type Snippet } from 'svelte'
-  import { fade } from 'svelte/transition'
-  import { prefersReducedMotion } from 'svelte/motion'
   import X from '@lucide/svelte/icons/x'
   import Photo from './Photo.svelte'
   import type { Art } from '../art'
@@ -13,14 +11,12 @@
   }: { label: string; art?: Art; close: () => void; children: Snippet } = $props()
   let dialog: HTMLDialogElement
   onMount(() => {
-    const element = dialog
-    element.showModal()
-    return () => element.close()
+    dialog.showModal()
+    return () => dialog.close()
   })
 </script>
 
 <dialog
-  out:fade|global={{ duration: prefersReducedMotion.current ? 0 : 140 }}
   closedby="any"
   bind:this={dialog}
   aria-label={label}
@@ -57,15 +53,6 @@
   dialog::backdrop {
     background: #050508bf;
     backdrop-filter: blur(5px);
-    transition: opacity 140ms ease;
-  }
-  dialog:global([inert])::backdrop {
-    opacity: 0;
-  }
-  @starting-style {
-    dialog[open]::backdrop {
-      opacity: 0;
-    }
   }
   .paper {
     isolation: isolate;

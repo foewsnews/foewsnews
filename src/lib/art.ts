@@ -89,3 +89,18 @@ export const deck: Art[] = [
   'bamboo',
   'tiger-lily'
 ]
+export function promotion(count: number, seed: number) {
+  const messages = [
+    'Tired of seeing me?',
+    'I can take a hint.',
+    'Want this spot back?',
+    'One less interruption?',
+    'Even I skip the ads.'
+  ]
+  if (count < 2) return null
+  return {
+    after: Math.min(count - 1, 2 + (seed % Math.min(3, count))),
+    message: cycle(messages, seed),
+    image: cycle(deck, seed + 7)
+  }
+}

@@ -2,8 +2,7 @@
   import '$lib/theme.css'
   import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
-  import { enterPage } from '$lib/ui/motion'
-  import { access, plans } from '$lib/domain'
+  import { access } from '$lib/domain'
   import Avatar from '$lib/ui/Avatar.svelte'
   import Contact from '$lib/ui/Contact.svelte'
   import Rail from '$lib/ui/Rail.svelte'
@@ -13,13 +12,8 @@
   let showContact = $state(false)
   const user = $derived(data.viewer)
   const caps = $derived(access(user))
-  let content: HTMLElement
-  let arrival: Animation | undefined
-  afterNavigate(({ from, to, type }) => {
+  afterNavigate(() => {
     showContact = false
-    arrival?.cancel()
-    if (from && to && type !== 'popstate' && from.url.pathname !== to.url.pathname)
-      arrival = enterPage(content)
   })
 </script>
 
@@ -35,8 +29,8 @@
       <div class="right">
         {#if !caps.readOnly && page.url.pathname !== '/membership'}
           <a class="membership pill" href="/membership"
-            ><Sparkles size={14} />{user.tier !== 'free'
-              ? plans[user.tier].name
+            ><Sparkles size={14} />{user.tier === 'pro'
+              ? 'Pro'
               : caps.originals
                 ? 'Membership'
                 : 'Subscribe'}</a
@@ -47,7 +41,7 @@
         >
       </div>
     </header>
-    <main id="content" bind:this={content}>{@render children()}</main>
+    <main id="content">{@render children()}</main>
   </div>
 </div>
 {#if showContact}<Contact close={() => (showContact = false)} />{/if}

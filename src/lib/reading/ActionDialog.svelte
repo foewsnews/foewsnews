@@ -60,19 +60,17 @@
 
 <Dialog label={done ? 'Thank you' : titles[action]} art={story.cover} {close}>
   {#if done}
-    <div class="stack appear">
-      <img src="/foews.svg" alt="Foews" width="38" height="38" />
-      <h2 tabindex="-1" bind:this={acknowledgement}>Thanks, {user.name}.</h2>
-      {#if action === 'report'}<p>
-          We’ve received your anonymous report. Our team will review it soon. Thanks for looking out for
-          the people who read and write here.
-        </p>
-      {:else}<p>
-          Your fact-check is live. Readers can now see the sources you used to verify this story.
-        </p>{/if}
-      <span class="kicker">The Foews team</span>
-      <button class="pill primary" onclick={close}>Done</button>
-    </div>
+    <img src="/foews.svg" alt="Foews" width="38" height="38" />
+    <h2 tabindex="-1" bind:this={acknowledgement}>Thanks, {user.name}.</h2>
+    {#if action === 'report'}<p>
+        We’ve received your anonymous report. Our team will review it soon. Thanks for looking out for
+        the people who read and write here.
+      </p>
+    {:else}<p>
+        Your fact-check is live. Readers can now see the sources you used to verify this story.
+      </p>{/if}
+    <span class="kicker">The Foews team</span>
+    <button class="pill primary" onclick={close}>Done</button>
   {:else}
     <h2>{titles[action]}</h2>
     <p>{story.title}</p>

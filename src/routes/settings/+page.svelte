@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { unfold } from '$lib/ui/motion'
   import { access } from '$lib/domain'
   import { send } from '$lib/client'
   import Switch from '$lib/ui/Switch.svelte'
@@ -74,19 +73,17 @@
       ><strong>Switch account</strong><Chevron direction={open ? 'up' : 'down'} /></button
     >
     {#if open}
-      <div class="stack tight" transition:unfold>
-        {#each data.personas as profile (profile.id)}
-          <button
-            class="person between"
-            disabled={busy}
-            aria-pressed={profile.id === user.id}
-            onclick={() => switchTo(profile.id)}
-            ><span>{profile.name}</span><span class="row small dim"
-              >{profile.label}{#if profile.id === user.id}<Check size={16} />{/if}</span
-            ></button
-          >
-        {/each}
-      </div>
+      {#each data.personas as profile (profile.id)}
+        <button
+          class="person between"
+          disabled={busy}
+          aria-pressed={profile.id === user.id}
+          onclick={() => switchTo(profile.id)}
+          ><span>{profile.name}</span><span class="row small dim"
+            >{profile.label}{#if profile.id === user.id}<Check size={16} />{/if}</span
+          ></button
+        >
+      {/each}
     {/if}
   </div>
   {#if message}<p class="notice" role="alert">{message}</p>{/if}

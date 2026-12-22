@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, untrack, tick } from 'svelte'
-  import { access, contact, plans, roleNames, type Identity, type Viewer, type Issues } from '../domain'
+  import { access, contact, roleNames, type Identity, type Viewer, type Issues } from '../domain'
   import { artwork, cycle } from '../art'
   import Photo from '../ui/Photo.svelte'
   import Dialog from '../ui/Dialog.svelte'
@@ -107,10 +107,10 @@
   }}
 />
 <div class="card">
-  <div class="mark"><Photo art={profile.avatar} size={480} priority crossfade /></div>
+  <div class="mark"><Photo art={profile.avatar} size={480} priority /></div>
   <div class="identity">
     <div class={['portrait', { flashed }]}>
-      <Photo art={profile.avatar} size={480} priority crossfade />
+      <Photo art={profile.avatar} size={480} priority />
       {#if !readOnly}
         <button aria-label="Previous profile image" onclick={() => rotate(-1)}
           ><Chevron direction="left" size={29} /></button
@@ -127,7 +127,7 @@
           {:else}<span class={['badge', { guest: role === 'guest' }]}>{roleNames[role]}</span>{/if}
         {/each}
         {#if !readOnly}<a href="/membership" class="badge"
-            >{user.tier === 'free' ? 'Free' : plans[user.tier].name}</a
+            >{user.tier === 'pro' ? 'Pro' : user.tier === 'originals' ? 'Originals' : 'Free'}</a
           >{/if}
         <span class="good small" role="status">{message}</span>
       </div>
@@ -146,7 +146,6 @@
             bind:value={profile.name}
             autocomplete="name"
             aria-invalid={!!errors.name}
-            aria-describedby={errors.name ? 'name-error' : undefined}
             oninput={() => (errors.name = '')}
           />
         {:else}<h1>
@@ -157,7 +156,7 @@
               onclick={() => start('name')}>{user.name}</button
             >
           </h1>{/if}
-        {#if errors.name}<span class="error" id="name-error">{errors.name}</span>{/if}
+        {#if errors.name}<span class="error">{errors.name}</span>{/if}
         {#if editing === 'email'}<input
             id="edit-email"
             aria-label="Email"
@@ -165,7 +164,6 @@
             autocomplete="email"
             bind:value={profile.email}
             aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? 'email-error' : undefined}
             oninput={() => (errors.email = '')}
           />
         {:else}<button
@@ -175,7 +173,7 @@
             aria-label={'Edit email, ' + user.email}
             onclick={() => start('email')}>{user.email}</button
           >{/if}
-        {#if errors.email}<span class="error" id="email-error">{errors.email}</span>{/if}
+        {#if errors.email}<span class="error">{errors.email}</span>{/if}
         {#if editing === 'phone'}
           <div class="phone">
             <input
@@ -186,7 +184,6 @@
               aria-label="Country code"
               bind:value={profile.country}
               aria-invalid={!!errors.country}
-              aria-describedby={errors.country ? 'country-error' : undefined}
               oninput={() => (errors.country = '')}
             />
             <input
@@ -196,12 +193,11 @@
               placeholder="202 555 0146"
               bind:value={profile.phone}
               aria-invalid={!!errors.phone}
-              aria-describedby={errors.phone ? 'phone-error' : undefined}
               oninput={() => (errors.phone = '')}
             />
           </div>
-          {#if errors.country}<span class="error" id="country-error">{errors.country}</span>{/if}
-          {#if errors.phone}<span class="error" id="phone-error">{errors.phone}</span>{/if}
+          {#if errors.country}<span class="error">{errors.country}</span>{/if}
+          {#if errors.phone}<span class="error">{errors.phone}</span>{/if}
         {:else}
           <button
             class={['editable', { missing: !user.phone }]}
@@ -215,8 +211,11 @@
                 : 'Add phone number'}</button
           >
         {/if}
+        <div class={['small', user.phone ? 'good' : 'warn']}>
+          {user.phone ? 'Two-factor authentication on' : 'Two-factor authentication off'}
+        </div>
         {#if editing}
-          <div class="row save appear">
+          <div class="row save">
             <button type="submit" class="pill primary" disabled={busy || rotating}>Save</button><button
               type="button"
               class="pill"

@@ -25,6 +25,7 @@
   const empty = () => ({
     kind: 'publish' as const,
     title: '',
+    excerpt: '',
     body: '',
     resources: ['', '', ''],
     sources: ['', '', ''],
@@ -34,7 +35,6 @@
     author: user.name,
     verifier: roster[0]
   })
-  let bodySheet = $state<Sheet>()
   let draft = $state(untrack(empty)),
     errors = $state<Issues>({}),
     busy = $state(false),
@@ -133,12 +133,17 @@
         style="title"
         label="Title"
         bind:value={draft.title}
-        placeholder="Bacon ipsum with eggs on toast"
-        advance={() => bodySheet?.focus()}
+        placeholder="Give your story a title"
         problem={problems.title}
       />
       <Sheet
-        bind:this={bodySheet}
+        style="summary"
+        label="Excerpt"
+        bind:value={draft.excerpt}
+        placeholder="Summarize your story in a few sentences."
+        problem={problems.excerpt}
+      />
+      <Sheet
         style="body"
         label="Article body"
         bind:value={draft.body}
@@ -155,18 +160,16 @@
       <Uploader bind:files used={draft.original ? total(proof) : 0} />
       {#if draft.original}
         <hr />
-        <div class="stack appear">
-          <h2>Fact-check</h2>
-          <Picker
-            label="Fact-checker"
-            selected={draft.verifier}
-            options={people}
-            change={(name) => (draft.verifier = name)}
-            problem={problems.verifier}
-          />
-          <LinkFields bind:values={draft.sources} required {attempted} />
-          <Uploader bind:files={proof} used={total(files)} strict />
-        </div>
+        <h2>Fact-check</h2>
+        <Picker
+          label="Fact-checker"
+          selected={draft.verifier}
+          options={people}
+          change={(name) => (draft.verifier = name)}
+          problem={problems.verifier}
+        />
+        <LinkFields bind:values={draft.sources} required {attempted} />
+        <Uploader bind:files={proof} used={total(files)} strict />
       {/if}
     </div>
     {#if problems.form || problems.files}<p class="notice" role="alert">

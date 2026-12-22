@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { plans, type PaidTier, type Viewer, type Issues } from '../domain'
+  import { plans, type Viewer, type Issues } from '../domain'
   import { send } from '../client'
   import Dialog from '../ui/Dialog.svelte'
   import { billingSchema, issues, formatExpiry } from '../validate'
@@ -9,7 +9,7 @@
     user,
     close,
     success
-  }: { tier: PaidTier; user: Viewer; close: () => void; success: () => void } = $props()
+  }: { tier: 'originals' | 'pro'; user: Viewer; close: () => void; success: () => void } = $props()
   let billing = $state({
     name: untrack(() => user.name),
     email: untrack(() => user.email),

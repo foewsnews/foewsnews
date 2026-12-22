@@ -17,14 +17,14 @@
 {#if !caps.readOnly}
   <a class="plan between panel" href="/membership">
     <div>
-      <h2>{user.tier === 'free' ? 'Foews membership' : 'Foews ' + plans[user.tier].name}</h2>
+      <h2>{user.tier === 'free' ? 'Foews Originals' : 'Foews ' + plans[user.tier].name}</h2>
       <p class="small">
         {caps.tools
           ? 'Manage membership and API keys'
           : caps.admin
             ? 'Editorial access included'
             : user.tier === 'free'
-              ? `Read every Original with Plus for ${plans.plus.price} a month`
+              ? 'Read every Original from €1.99 a month'
               : 'Manage membership'}
       </p>
     </div>
@@ -35,10 +35,10 @@
   <h2>Your posts</h2>
   {#if !caps.readOnly}<a class="pill" href="/create">New post</a>{/if}
 </div>
-<Feed stories={posts} {user} />
+<Feed stories={posts} {user} seed={data.seed} ads={false} />
 {#if data.deleted.length}
   <h2 class="section">Deleted posts</h2>
-  <Feed stories={data.deleted} {user} />
+  <Feed stories={data.deleted} {user} seed={data.seed} ads={false} />
 {/if}
 
 <style>

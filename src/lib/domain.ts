@@ -1,9 +1,6 @@
 import type { Art } from './art'
 
-export const paidTiers = ['plus', 'pro'] as const
-export const tiers = ['free', ...paidTiers] as const
-export type PaidTier = (typeof paidTiers)[number]
-export type Tier = (typeof tiers)[number]
+export type Tier = 'free' | 'originals' | 'pro'
 export type Product = 'quotidiano' | 'giornalista'
 export type Role = 'admin' | 'checker' | 'guest' | 'banned'
 export type Topic = { id: string; name: string }
@@ -38,7 +35,7 @@ export type Story = {
   files: Attachment[]
   resources: string[]
 }
-export type Article = Story & { body: string[]; hasLead: boolean }
+export type Article = Story & { body: string[] }
 export type Overview = {
   viewer: Viewer
   stories: Story[]
@@ -56,7 +53,7 @@ export function access(user: Viewer) {
   const guest = user.roles.includes('guest')
   const admin = !readOnly && !guest && user.roles.includes('admin')
   const checker = !readOnly && !guest && user.roles.includes('checker')
-  const originals = admin || user.tier === 'plus' || user.tier === 'pro'
+  const originals = admin || user.tier !== 'free'
   return { readOnly, guest, admin, checker, originals, tools: !readOnly && user.tier === 'pro' }
 }
 
@@ -91,9 +88,9 @@ export function groupWriters(writers: Writer[], first: string, last: string) {
   return [...groups]
 }
 export const plans = {
-  plus: { name: 'Plus', price: '$1.99' },
-  pro: { name: 'Pro', price: '$4.99' }
-} as const satisfies Record<PaidTier, { name: string; price: string }>
+  originals: { name: 'Originals', price: '€1.99' },
+  pro: { name: 'Pro', price: '€4.99' }
+} as const
 export const products = ['quotidiano', 'giornalista'] as const
 export const roster = ['Elena Fischer', 'Foews Fact-Check Team']
 export const contact = 'contact@foews.com'

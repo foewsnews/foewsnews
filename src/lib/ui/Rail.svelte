@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { prefersReducedMotion } from 'svelte/motion'
   import { page } from '$app/state'
   import { afterNavigate } from '$app/navigation'
   import { regionUrl, regions } from '../catalog'
@@ -21,14 +20,10 @@
     ['/membership', 'Membership', Star],
     ['/settings', 'Settings', Settings]
   ] as const
-  afterNavigate(({ from }) => {
+  afterNavigate(() => {
     const active = nav?.querySelector('[aria-current="page"]')
     if (active && matchMedia('(max-width:760px)').matches)
-      active.scrollIntoView({
-        block: 'nearest',
-        inline: 'nearest',
-        behavior: from && !prefersReducedMotion.current ? 'smooth' : 'instant'
-      })
+      active.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   })
 </script>
 
@@ -130,12 +125,6 @@
   }
   .mark:is(:hover, :focus-visible) {
     box-shadow: 0 0 0 3px var(--aqua);
-  }
-  a:active {
-    scale: 0.96;
-  }
-  a {
-    transition-property: background-color, border-color, color, box-shadow, scale;
   }
   a:hover {
     color: #fff;

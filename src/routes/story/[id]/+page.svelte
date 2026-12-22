@@ -39,7 +39,7 @@
         >{/if}
     </nav>
     <h1>{post.title}</h1>
-    {#if post.hasLead}<p class="lead">{post.excerpt}</p>{/if}
+    <p class="lead">{post.excerpt}</p>
     <div class="byline">
       <a href={'/writers/' + post.writer.id}
         ><Avatar art={post.writer.avatar} size={36} />
@@ -109,9 +109,6 @@
   h1 {
     font-size: clamp(33px, 4.2vw, 55px);
     line-height: 1.1;
-  }
-  h1 + .byline {
-    margin-top: 24px;
   }
   .lead {
     font-size: clamp(17px, 1.8vw, 21px);

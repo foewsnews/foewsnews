@@ -249,9 +249,7 @@
     height: 3px;
     border-radius: 6px;
     background: #ffffff55;
-    transition:
-      width 0.42s var(--ease),
-      background-color 0.3s;
+    transition: all 0.42s var(--ease);
   }
   .progress .current {
     width: 31px;

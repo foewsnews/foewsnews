@@ -54,12 +54,7 @@
     background: #ff455214;
     box-shadow: 0 0 18px #ff5b730d;
   }
-  button span {
-    display: grid;
-    place-items: center;
-    transition: transform 180ms var(--ease);
-  }
-  button:hover:not(:disabled) span {
+  button:hover span {
     transform: scale(1.09);
   }
   .beat {

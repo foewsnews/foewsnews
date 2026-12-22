@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { access, plans } from '$lib/domain'
+  import { access } from '$lib/domain'
   import Hero from '$lib/ui/Hero.svelte'
   import Feed from '$lib/reading/Feed.svelte'
   import Teasers from '$lib/membership/Teasers.svelte'
@@ -16,11 +16,11 @@
 />
 <div class="section">
   {#if access(data.viewer).originals}
-    <Feed stories={originals} user={data.viewer} />
+    <Feed stories={originals} user={data.viewer} seed={data.seed} ads={false} />
   {:else}
     <div class="panel row">
       <h2>Read every Original</h2>
-      <a class="pill primary" href="/membership">Get Plus for {plans.plus.price} a month</a>
+      <a class="pill primary" href="/membership">From €1.99 a month</a>
     </div>
     <Teasers stories={data.stories} />
   {/if}

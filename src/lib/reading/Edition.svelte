@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { untrack } from 'svelte'
   import { fade } from 'svelte/transition'
   import { prefersReducedMotion } from 'svelte/motion'
   import { page } from '$app/state'
@@ -14,8 +13,7 @@
     data,
     region = 'global',
     writer
-  }: { data: Overview & { feedSeed: number }; region?: string; writer?: Writer } = $props()
-  const visit = untrack(() => data.feedSeed)
+  }: { data: Overview; region?: string; writer?: Writer } = $props()
   let slide = $state(0)
   const title = $derived(writer?.name ?? regions[region])
   const pool = $derived(
@@ -31,7 +29,7 @@
   const filter = $derived(choices.find((t) => t.id === page.url.searchParams.get('topic')))
   const stories = $derived(accessible.filter((p) => !filter || p.topic === filter.id))
   const seed = $derived(
-    data.seed + Array.from(writer?.id ?? region).reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 0)
+    data.seed + Array.from(writer?.id ?? region).reduce((n, c) => n + c.charCodeAt(0), 0)
   )
   const links = $derived(Object.keys(regions).filter((r) => r !== region))
   const base = $derived(page.url.pathname)
@@ -72,11 +70,7 @@
 {#if filter}<div class="breadcrumb">
     <a href={base} data-sveltekit-noscroll>{title}</a><span>•</span>{filter.name}
   </div>{/if}
-{#if accessible.length || !writer || !pool.length}<Feed
-    {stories}
-    user={data.viewer}
-    promoSeed={visit + seed}
-  />{/if}
+{#if accessible.length || !writer || !pool.length}<Feed {stories} user={data.viewer} {seed} />{/if}
 {#if writer && !canRead && pool.length > accessible.length}
   <a class="locked panel" href="/membership"
     ><Lock size={19} />Read {writer.name}’s Originals with a membership</a

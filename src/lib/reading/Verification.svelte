@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { unfold } from '../ui/motion'
   import Check from '@lucide/svelte/icons/check'
   import type { Story } from '../domain'
   import Chevron from '../ui/Chevron.svelte'
@@ -64,21 +63,17 @@
   >
 {/snippet}
 {#snippet breakdown()}
-  <div id={uid + '-sources'}>
-    {#if expanded}
-      <div class="breakdown" transition:unfold>
-        {#if checked}
-          <p>
-            Checked by <strong>{checked.verifier}</strong><br />{checked.date.includes('T') &&
-            checked.date.endsWith('Z')
-              ? new Date(checked.date).toLocaleString('en-GB', { timeZone: 'UTC' }) + ' UTC'
-              : checked.date}
-          </p>
-          <Resources id={story.id} links={checked.links} files={checked.files} />
-        {:else}
-          <p>A fact-checker can verify this story by sharing three independent sources.</p>
-        {/if}
-      </div>
+  <div class="breakdown" id={uid + '-sources'} hidden={!expanded}>
+    {#if checked}
+      <p>
+        Checked by <strong>{checked.verifier}</strong><br />{checked.date.includes('T') &&
+        checked.date.endsWith('Z')
+          ? new Date(checked.date).toLocaleString('en-GB', { timeZone: 'UTC' }) + ' UTC'
+          : checked.date}
+      </p>
+      <Resources id={story.id} links={checked.links} files={checked.files} />
+    {:else}
+      <p>A fact-checker can verify this story by sharing three independent sources.</p>
     {/if}
   </div>
 {/snippet}
@@ -116,7 +111,7 @@
     </button>
     {#if visible}
       <div
-        class={['tip', 'appear', { above }]}
+        class={['tip', { above }]}
         id={uid}
         role="group"
         aria-label="Fact-check details"
@@ -160,11 +155,7 @@
     font-family: var(--mono);
     font-size: 16px;
     flex: none;
-    transition:
-      transform 230ms var(--ease),
-      color 190ms,
-      border-color 190ms,
-      background-color 190ms;
+    transition: all 0.23s;
   }
   .verified {
     color: #d5d9de;

@@ -1,41 +1,14 @@
 <script lang="ts">
-  import { prefersReducedMotion } from 'svelte/motion'
   import { artPath, type Art } from '../art'
   let {
     art,
     size,
     priority = false,
-    crossfade = false,
     position = 'center'
-  }: {
-    art: Art
-    size?: 128 | 480
-    priority?: boolean
-    position?: string
-    crossfade?: boolean
-  } = $props()
-
-  let previous = $state('')
-  function loaded(image: Element) {
-    if (!(image instanceof HTMLImageElement) || !image.isConnected) return
-    const src = image.currentSrc
-    if (previous && previous !== src && !prefersReducedMotion.current) {
-      const transition = image.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 230,
-        easing: 'ease-out'
-      })
-      transition.onfinish = () => {
-        if (image.isConnected) previous = src
-      }
-    } else previous = src
-  }
+  }: { art: Art; size?: 128 | 480; priority?: boolean; position?: string } = $props()
 </script>
 
-<span
-  class="photo"
-  aria-hidden="true"
-  style:background-image={previous ? 'url("' + previous + '")' : undefined}
->
+<span class="photo" aria-hidden="true">
   {#key art}
     <img
       class="shot"
@@ -45,11 +18,7 @@
       loading={priority ? 'eager' : 'lazy'}
       fetchpriority={priority ? 'high' : 'auto'}
       decoding="async"
-      onload={crossfade ? (e) => loaded(e.currentTarget) : undefined}
-      onerror={(e) => {
-        e.currentTarget.setAttribute('hidden', '')
-        previous = ''
-      }}
+      onerror={(e) => e.currentTarget.setAttribute('hidden', '')}
     />
   {/key}
 </span>
@@ -60,7 +29,7 @@
     inset: 0;
     display: block;
     overflow: hidden;
-    background: var(--fallback) center / cover;
+    background: var(--fallback);
     pointer-events: none;
   }
   .shot {

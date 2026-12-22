@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { artwork } from './art'
 import { codes } from './codes'
-import { products, roster, tiers, type Issues } from './domain'
+import { products, roster, type Issues } from './domain'
 import { topics } from './catalog'
 
 export const passwordRules = [
@@ -10,13 +10,8 @@ export const passwordRules = [
   { label: 'One number', test: (s: string) => /\d/.test(s) },
   { label: 'One symbol', test: (s: string) => /[^A-Za-z0-9\s]/.test(s) }
 ]
-const printable = /^[\x20-\x7e]*$/
-const name = z
-  .string()
-  .regex(printable, 'Use letters and numbers.')
-  .trim()
-  .min(1, 'Add a name.')
-  .max(72, 'Use up to 72 characters.')
+const plain = z.string().regex(/^[\x20-\x7e]*$/, 'Use English letters, numbers and punctuation.')
+const name = plain.trim().min(1, 'Add a name.').max(72, 'Keep it under 73 characters.')
 const email = z
   .string()
   .trim()
@@ -99,6 +94,7 @@ const publish = z
   .object({
     kind: z.literal('publish'),
     title: z.string().trim().min(1, 'Add a title.').max(180, 'Use up to 180 characters.'),
+    excerpt: z.string().trim().min(1, 'Add a short summary.').max(480, 'Use up to 480 characters.'),
     body: z
       .string()
       .trim()
@@ -149,15 +145,13 @@ export const commandSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('password'),
     current: z.string().min(1, 'Enter your current password.').max(256, 'Use up to 256 characters.'),
-    next: z
-      .string()
-      .regex(printable, 'Try a different character.')
+    next: plain
       .max(256, 'Use up to 256 characters.')
       .refine((s) => passwordRules.every((r) => r.test(s)), 'Meet all the requirements below.')
   }),
   z.object({
     kind: z.literal('membership'),
-    tier: z.enum(tiers),
+    tier: z.enum(['free', 'originals', 'pro']),
     payment: z.literal('test-card').optional()
   }),
   z.object({

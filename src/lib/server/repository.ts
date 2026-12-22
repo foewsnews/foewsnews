@@ -1,18 +1,10 @@
 import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID, randomInt, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import fixtures from './fixtures.json'
-import {
-  tiers,
-  type Story,
-  type Identity,
-  type Product,
-  type Tier,
-  type Writer,
-  type Attachment
-} from '../domain'
+import type { Article, Identity, Product, Tier, Writer, Attachment } from '../domain'
 import { rolesFor } from './roles'
 
 const derive = promisify(scrypt)
@@ -37,12 +29,7 @@ export type Account = Identity & {
   keys: Partial<Record<Product, string>>
   reports: number[]
 }
-export type Entry = Omit<Story, 'writer' | 'liked' | 'excerpt'> & {
-  by: string
-  created?: number
-  body: string[]
-  excerpt?: string
-}
+export type Entry = Omit<Article, 'writer' | 'liked'> & { by: string; created?: number }
 export type State = {
   active: string
   authors: Record<string, Writer>
@@ -50,19 +37,6 @@ export type State = {
   posts: Entry[]
   reports: { story: number; text: string }[]
   seed: number
-}
-function readState(json: string): State {
-  const state: State = JSON.parse(json)
-  for (const account of Object.values(state.accounts)) {
-    account.tier = currentTier(account.tier)
-  }
-  return state
-}
-
-function currentTier(tier: Tier | 'originals'): Tier {
-  if (tier === 'originals') return 'plus'
-  if (!tiers.includes(tier)) throw new Error('Unrecognized membership in saved workspace')
-  return tier
 }
 async function initialize(): Promise<State> {
   const authors = Object.fromEntries(
@@ -114,7 +88,12 @@ const missing = (error: unknown) => (error as NodeJS.ErrnoException)?.code === '
 
 export class Workspace {
   private root: string
-  constructor(session: string, dir = process.env.FOEWS_DATA_DIR || join(homedir(), '.foews', 'v1')) {
+  constructor(
+    session: string,
+    dir =
+      process.env.FOEWS_DATA_DIR ||
+      join(process.env.VERCEL === '1' ? tmpdir() : homedir(), '.foews', 'v1')
+  ) {
     if (!/^[a-f0-9]{64}$/.test(session)) throw new Error('Invalid workspace')
     this.root = join(dir, session)
   }
@@ -125,7 +104,7 @@ export class Workspace {
       let state: State
       let fresh = false
       try {
-        state = readState(await readFile(file, 'utf-8'))
+        state = JSON.parse(await readFile(file, 'utf-8'))
       } catch (error) {
         if (!missing(error)) throw error
         fresh = true

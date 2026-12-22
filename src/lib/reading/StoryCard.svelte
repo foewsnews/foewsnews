@@ -80,7 +80,7 @@
             >{story.title}</a
           >{/if}
       </h2>
-      {#if user.excerpts && story.excerpt}<p>{story.excerpt}</p>{/if}
+      {#if user.excerpts}<p>{story.excerpt}</p>{/if}
       <footer>
         {#if story.deleted}
           <span class="by"><Avatar art={story.writer.avatar} size={24} />{story.writer.name}</span>
@@ -220,21 +220,6 @@
     -webkit-line-clamp: unset;
     line-clamp: unset;
   }
-  @supports (interpolate-size: allow-keywords) {
-    @media (hover: hover) {
-      p {
-        interpolate-size: allow-keywords;
-        max-height: 2lh;
-        transition: max-height 260ms var(--ease);
-      }
-      :global(.compact) p {
-        max-height: 1lh;
-      }
-      .story:is(:hover, :focus-within) p {
-        max-height: max-content;
-      }
-    }
-  }
   footer,
   .by,
   .buttons {
@@ -301,7 +286,7 @@
     gap: 6px;
     border-radius: 30px;
     background: var(--surface);
-    animation: reveal 0.23s 40ms var(--ease) backwards;
+    animation: reveal 0.26s var(--ease);
   }
   @keyframes reveal {
     from {

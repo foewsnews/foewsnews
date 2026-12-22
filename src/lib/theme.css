@@ -134,7 +134,6 @@ button:active:not(:disabled),
 .pill:active,
 .bubble:active {
   transform: scale(0.965);
-  transition-duration: 85ms;
 }
 button:disabled,
 input:disabled,
@@ -418,25 +417,10 @@ fieldset {
     height: 40px;
   }
 }
-@keyframes settle {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-.appear,
-.error,
-.notice,
-[role='status']:not(:empty) {
-  animation: settle 180ms var(--ease);
-}
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,
-  *:after,
-  dialog::backdrop {
-    animation-delay: 0s !important;
-    transition-delay: 0s !important;
+  *:after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

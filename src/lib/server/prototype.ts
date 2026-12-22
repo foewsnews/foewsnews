@@ -17,7 +17,6 @@ import { topics } from '../catalog'
 import { commandSchema, issues, type Command } from '../validate'
 import { Workspace, passwordMatches, encodePassword, type State, type Entry } from './repository'
 import { rolesFor } from './roles'
-import { paragraphs, preview } from './story'
 import type { Newsroom } from './port'
 
 function viewerFor(state: State): Viewer {
@@ -37,10 +36,10 @@ function viewerFor(state: State): Viewer {
   }
 }
 function present(state: State, entry: Entry): Story {
-  const { by, body, created, excerpt, ...rest } = entry
+  const { by, body: _body, created, ...rest } = entry
   const liked = state.accounts[state.active].liked.includes(entry.id)
   const published = created ? age(Date.now() - created) : rest.published
-  return { ...rest, excerpt: excerpt ?? preview(body[0]), writer: state.authors[by], liked, published }
+  return { ...rest, writer: state.authors[by], liked, published }
 }
 function age(ms: number) {
   const min = Math.floor(ms / 60000)
@@ -52,7 +51,7 @@ function age(ms: number) {
 function open(state: State, id: number): Article | null {
   const entry = state.posts.find((post) => post.id === id && !post.deleted)
   if (!entry || (entry.region === 'originals' && !access(viewerFor(state)).originals)) return null
-  return { ...present(state, entry), body: entry.body, hasLead: !!entry.excerpt }
+  return { ...present(state, entry), body: entry.body }
 }
 function fail(message: string, field = 'form'): Outcome {
   return { ok: false, errors: { [field]: message } }
@@ -163,7 +162,8 @@ async function apply(
         by,
         verification,
         title: c.title,
-        body: paragraphs(c.body),
+        excerpt: c.excerpt,
+        body: c.body.split(/\n\s*\n/),
         resources: c.resources.filter(Boolean),
         files: await db.attach(uploads),
         region: c.original ? 'originals' : c.region,
@@ -228,13 +228,14 @@ export function localNewsroom(db: Workspace): Newsroom {
       db.transaction(async (s) => {
         const viewer = viewerFor(s)
         const all = s.posts.map((entry) => present(s, entry))
-        const canReadOriginals = access(viewer).originals
-        const safePreview = (story: Story): Story =>
-          story.region !== 'originals' || canReadOriginals
-            ? story
-            : { ...story, excerpt: '', verification: null, resources: [], files: [] }
-        const stories = all.filter((p) => !p.deleted).map(safePreview)
-        const deleted = all.filter((p) => actionsFor(viewer, p).restore).map(safePreview)
+        const stories = all
+          .filter((p) => !p.deleted)
+          .map((p) =>
+            p.region !== 'originals' || access(viewer).originals
+              ? p
+              : { ...p, verification: null, resources: [], files: [] }
+          )
+        const deleted = all.filter((p) => actionsFor(viewer, p).restore)
         const personas = Object.values(s.accounts).map(({ id, label, name }) => ({ id, label, name }))
         return {
           result: {

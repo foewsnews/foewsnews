@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/state'
   import { goto } from '$app/navigation'
-  import { access, plans, paidTiers, type PaidTier } from '$lib/domain'
+  import { access, plans } from '$lib/domain'
   import { send } from '$lib/client'
   import Dialog from '$lib/ui/Dialog.svelte'
   import Keys from '$lib/membership/Keys.svelte'
@@ -13,7 +13,7 @@
   let { data }: PageProps = $props()
   const user = $derived(data.viewer)
   const caps = $derived(access(user))
-  let checkout = $state<PaidTier | null>(null),
+  let checkout = $state<'originals' | 'pro' | null>(null),
     confirm = $state(false),
     message = $state(''),
     error = $state(''),
@@ -25,6 +25,7 @@
         a.region === 'originals' && a.id === (selected ?? Number(page.url.searchParams.get('story')))
     )
   )
+  const tiers = ['originals', 'pro'] as const
   async function cancel() {
     busy = true
     const response = await send({ kind: 'membership', tier: 'free' })
@@ -52,7 +53,7 @@
     </div>{/if}
   {#if caps.admin}<p>Editorial access already includes every Original.</p>{/if}
   <div class="plans">
-    {#each paidTiers as tier (tier)}
+    {#each tiers as tier (tier)}
       <section class="plan panel">
         <div class="art"><Photo art={tier === 'pro' ? 'coil' : 'orchid'} priority /></div>
         <div class="details">
@@ -60,16 +61,13 @@
             <h2>{plans[tier].name}</h2>
             {#if user.tier === tier}<span class="badge good">Current plan</span>{/if}
           </div>
-          <div class="price">{plans[tier].price}{' '}<span>/ month</span></div>
+          <div class="price">{plans[tier].price}<span> / month</span></div>
           {#if tier === 'pro'}
-            <p>
-              Everything in Plus. Read in your terminal with quotidiano and publish from Python with
-              giornalista.
-            </p>
+            <p>Everything in Originals, plus two tools for your terminal and Python projects.</p>
           {:else}
             <p>
-              Read every Foews Original, from interviews to investigations. Your feed shows only
-              stories.
+              Every investigation, interview and technical deep dive in the archive. No subscription
+              prompts in your feed.
             </p>
           {/if}
           {#if user.tier === tier}
@@ -79,7 +77,7 @@
                 onclick={() => (confirm = true)}>Cancel membership</button
               >
             </div>
-          {:else if tier === 'plus' && caps.admin && user.tier === 'free'}<a
+          {:else if tier === 'originals' && caps.admin && user.tier === 'free'}<a
               class="pill"
               href="/originals">Read Originals</a
             >
@@ -112,7 +110,7 @@
       stories={data.stories}
       select={(id) => {
         selected = id
-        checkout = 'plus'
+        checkout = 'originals'
       }}
     />{/if}
 {/if}
@@ -165,7 +163,7 @@
     height: 155px;
     overflow: hidden;
   }
-  .plan:is(:hover, :focus-within) {
+  .plan:hover {
     --zoom: 1.04;
   }
   .details {
