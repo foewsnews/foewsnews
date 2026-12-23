@@ -20,6 +20,7 @@
     data.stories.filter((p) => (writer ? p.writer.id === writer.id : p.region === region))
   )
   const canRead = $derived(access(data.viewer).originals)
+  const readOnly = $derived(access(data.viewer).readOnly)
   const accessible = $derived(pool.filter((p) => canRead || p.region !== 'originals'))
   const choices = $derived(
     writer
@@ -71,7 +72,7 @@
     <a href={base} data-sveltekit-noscroll>{title}</a><span>•</span>{filter.name}
   </div>{/if}
 {#if accessible.length || !writer || !pool.length}<Feed {stories} user={data.viewer} {seed} />{/if}
-{#if writer && !canRead && pool.length > accessible.length}
+{#if writer && !canRead && !readOnly && pool.length > accessible.length}
   <a class="locked panel" href="/membership"
     ><Lock size={19} />Read {writer.name}’s Originals with a membership</a
   >

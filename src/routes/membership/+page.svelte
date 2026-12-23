@@ -91,22 +91,48 @@
       </section>
     {/each}
   </div>
-  <div class="tools panel">
-    <div>
-      <h3 class="mono">quotidiano</h3>
-      <p>
-        Read the latest Foews stories without leaving your terminal. Browse by region, pick a topic and
-        open the full text with your keyboard.
-      </p>
-    </div>
-    <div>
-      <h3 class="mono">giornalista</h3>
-      <p>
-        Bring Foews into a Python notebook or script. Read stories, publish posts and submit fact-checks
-        using the same permissions you have here.
-      </p>
-    </div>
-  </div>
+  <section class="tools" aria-label="Foews developer tools">
+    <article class="tool-card panel">
+      <div class="tool-art">
+        <img
+          src="/tools/quotidiano.webp"
+          alt="Foews mark framed by magenta and cyan ginkgo leaves"
+          width="1536"
+          height="1536"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="tool-copy">
+        <span class="tool-kicker">For your terminal</span>
+        <h3 class="mono tool-title">quotidiano</h3>
+        <p>
+          A fast, keyboard-first window into the latest Foews stories. Browse by region, follow a topic
+          and open the full text without leaving your terminal.
+        </p>
+      </div>
+    </article>
+    <article class="tool-card panel">
+      <div class="tool-art">
+        <img
+          src="/tools/giornalista.webp"
+          alt="Foews mark surrounded by pink and blue cherry blossoms"
+          width="1536"
+          height="1536"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="tool-copy">
+        <span class="tool-kicker">For Python workflows</span>
+        <h3 class="mono tool-title">giornalista</h3>
+        <p>
+          Your newsroom in Python. Read stories, publish posts and submit fact-checks using the same
+          permissions as your Foews account.
+        </p>
+      </div>
+    </article>
+  </section>
   {#if caps.tools}<Keys {user} />{/if}
   {#if !caps.originals}<Teasers
       stories={data.stories}
@@ -195,18 +221,81 @@
     font-weight: 430;
   }
   .tools {
-    gap: 30px;
+    align-items: stretch;
+    gap: 18px;
   }
-  h3 {
+  .tool-card {
+    min-width: 0;
+    overflow: hidden;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    transition:
+      transform 0.24s var(--ease),
+      border-color 0.24s var(--ease),
+      background 0.24s var(--ease);
+  }
+  .tool-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--hover);
+    background: var(--panel);
+  }
+  .tool-art {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: #090a10;
+  }
+  .tool-art:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 60%, #090a1040);
+  }
+  .tool-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 0.55s var(--ease);
+  }
+  .tool-card:hover .tool-art img {
+    transform: scale(1.055);
+  }
+  .tool-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: clamp(19px, 2.4vw, 27px);
+  }
+  .tool-kicker {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+  }
+  .tool-title {
     color: var(--aqua);
-    margin-bottom: 10px;
-    font-size: 17px;
+    font-size: 19px;
+    margin: 0;
+    transform-origin: left center;
+    transition:
+      color 0.2s var(--ease),
+      transform 0.24s var(--ease);
   }
-  .tools div + div h3 {
+  .tool-card:nth-child(2) .tool-title {
     color: var(--rose);
   }
-  .tools p {
+  .tool-card:hover .tool-title {
+    transform: translateX(3px) scale(1.035);
+  }
+  .tool-copy p {
     font-size: 14px;
+    line-height: 1.65;
   }
   .interest {
     margin-top: 15px;
@@ -218,6 +307,21 @@
     }
     .art {
       height: 115px;
+    }
+    .tool-art {
+      aspect-ratio: 16 / 8.5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tool-card,
+    .tool-art img,
+    .tool-title {
+      transition: none;
+    }
+    .tool-card:hover,
+    .tool-card:hover .tool-art img,
+    .tool-card:hover .tool-title {
+      transform: none;
     }
   }
 </style>

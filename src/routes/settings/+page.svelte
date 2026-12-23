@@ -118,13 +118,13 @@
   .role-dots {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    min-width: 13px;
+    gap: 6px;
+    min-width: 14px;
   }
   .role-dot {
-    width: 8px;
-    height: 8px;
-    flex: 0 0 8px;
+    width: 11px;
+    height: 11px;
+    flex: 0 0 11px;
     border-radius: 50%;
     box-shadow: 0 0 0 2px #ffffff0b;
   }

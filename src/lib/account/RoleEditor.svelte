@@ -6,6 +6,9 @@
 
   let { member, viewerId }: { member: AdminPersona; viewerId: string } = $props()
   const options: Role[] = ['admin', 'checker', 'guest', 'banned']
+  const visibleRoles = $derived(
+    member.roles.includes('banned') ? (['banned'] satisfies Role[]) : member.roles
+  )
   let open = $state(false)
   let draft = $state<Role[]>([])
   let busy = $state(false)
@@ -40,8 +43,8 @@
   }
 </script>
 
-<div class="role-tools" class:has-roles={member.roles.length > 0}>
-  {#each member.roles as role (role)}
+<div class="role-tools" class:has-roles={visibleRoles.length > 0}>
+  {#each visibleRoles as role (role)}
     <button
       type="button"
       class={['badge', 'role-' + role, 'role-chip']}
@@ -49,6 +52,17 @@
       onclick={edit}>{roleNames[role]}</button
     >
   {/each}
+  {#if visibleRoles.length}
+    <span
+      class="role-dots"
+      role="img"
+      aria-label={'Community titles: ' + visibleRoles.map((role) => roleNames[role]).join(', ')}
+    >
+      {#each visibleRoles as role (role)}
+        <span class={['role-dot', 'dot-' + role]} title={roleNames[role]}></span>
+      {/each}
+    </span>
+  {/if}
   <button
     class="role-add"
     type="button"
@@ -110,6 +124,24 @@
       transform 0.18s var(--ease),
       filter 0.18s var(--ease);
   }
+  .role-dots {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    padding-inline: 2px;
+  }
+  .role-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #ffffff10;
+  }
+  .dot-admin { background: #81b8ff; }
+  .dot-checker { background: #73e6b1; }
+  .dot-guest { background: #e2b54b; }
+  .dot-banned { background: #ff898d; }
   .role-chip:hover {
     transform: translateY(-1px);
     filter: brightness(1.12);
@@ -276,6 +308,17 @@
       visibility: visible;
       pointer-events: auto;
       transform: scale(1);
+    }
+  }
+  @media (max-width: 560px) {
+    .role-chip {
+      display: none;
+    }
+    .role-dots {
+      display: inline-flex;
+    }
+    .role-tools.has-roles .role-add {
+      margin-left: 0;
     }
   }
 </style>

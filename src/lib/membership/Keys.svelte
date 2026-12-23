@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
+  import { fade } from 'svelte/transition'
   import Copy from '@lucide/svelte/icons/copy'
   import Eye from '@lucide/svelte/icons/eye'
   import EyeOff from '@lucide/svelte/icons/eye-off'
@@ -50,6 +51,7 @@
     clearFeedback(product)
     busy = true
     hide(product)
+    const hadKey = user.keys[product]
     const outcome = await send({ kind: 'key', product, operation })
     if (!outcome.ok) notify(product, outcome.errors.form, 'error')
     else if (operation === 'reveal') {
@@ -61,8 +63,13 @@
           timers.delete(product)
         }, 30000)
       )
+    } else if (operation === 'rotate') {
+      notify(
+        product,
+        hadKey ? 'Fresh key ready. The previous one is retired.' : 'You’re all set. Your key is ready.'
+      )
     } else {
-      notify(product, product + (operation === 'rotate' ? ' key generated.' : ' key revoked.'))
+      notify(product, 'Key retired. Access is closed.')
     }
     busy = false
     ask = null
@@ -72,7 +79,7 @@
     if (!value) return
     try {
       await navigator.clipboard.writeText(value)
-      notify(product, 'Key copied.')
+      notify(product, 'Copied. Keep it somewhere safe.')
     } catch {
       notify(product, 'Select the key and copy it manually.', 'error')
     }
@@ -91,7 +98,8 @@
           <span
             class={['feedback', 'small', feedback[product].tone]}
             role={feedback[product].tone === 'error' ? 'alert' : 'status'}
-            aria-live="polite">{feedback[product].text}</span
+            aria-live="polite"
+            transition:fade={{ duration: 240 }}>{feedback[product].text}</span
           >
         {/if}
       </div>
@@ -164,17 +172,14 @@
     gap: 8px 14px;
   }
   .feedback {
-    animation: feedback-in 0.18s var(--ease) both;
+    display: inline-block;
+    max-width: 100%;
   }
   .feedback.success {
     color: var(--green);
   }
   .feedback.error {
     color: var(--rose);
-  }
-  @keyframes feedback-in {
-    from { opacity: 0; transform: translateY(3px); }
-    to { opacity: 1; transform: translateY(0); }
   }
   code {
     color: var(--aqua);

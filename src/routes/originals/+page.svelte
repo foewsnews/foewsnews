@@ -6,6 +6,7 @@
   import type { PageProps } from './$types'
   let { data }: PageProps = $props()
   const originals = $derived(data.stories.filter((a) => a.region === 'originals'))
+  const caps = $derived(access(data.viewer))
 </script>
 
 <svelte:head><title>Originals • Foews</title></svelte:head>
@@ -15,14 +16,16 @@
   subtitle="Investigations and interviews from the Foews editorial team."
 />
 <div class="section">
-  {#if access(data.viewer).originals}
+  {#if caps.originals}
     <Feed stories={originals} user={data.viewer} seed={data.seed} ads={false} />
-  {:else}
+  {:else if !caps.readOnly}
     <div class="panel row">
       <h2>Read every Original</h2>
       <a class="pill primary" href="/membership">From €1.99 a month</a>
     </div>
     <Teasers stories={data.stories} />
+  {:else}
+    <p class="restricted-note">Originals are unavailable while this account is restricted.</p>
   {/if}
 </div>
 
@@ -30,5 +33,9 @@
   .panel {
     justify-content: space-between;
     gap: 18px;
+  }
+  .restricted-note {
+    padding: 18px 0;
+    font-size: 13px;
   }
 </style>
