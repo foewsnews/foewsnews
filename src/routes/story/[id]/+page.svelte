@@ -5,6 +5,7 @@
   import Verification from '$lib/reading/Verification.svelte'
   import ActionDialog from '$lib/reading/ActionDialog.svelte'
   import Resources from '$lib/ui/Resources.svelte'
+  import RoleBadge from '$lib/ui/RoleBadge.svelte'
   import Avatar from '$lib/ui/Avatar.svelte'
   import Photo from '$lib/ui/Photo.svelte'
   import Flag from '@lucide/svelte/icons/flag'
@@ -45,7 +46,7 @@
         ><Avatar art={post.writer.avatar} size={36} />
         <div>
           <strong>{post.writer.name}</strong>{#if post.writer.guest}
-            <span class="badge guest">Guest</span>{/if}<small>{post.team}</small>
+            <RoleBadge kind="guest" />{/if}<small>{post.team}</small>
         </div></a
       >
       <span>{post.published} · {post.readTime}</span>
@@ -114,7 +115,7 @@
     font-size: clamp(17px, 1.8vw, 21px);
     line-height: 1.55;
     margin: 22px 0 26px;
-    color: #c1c2ce;
+    color: var(--subtle);
   }
   .byline,
   .info {
@@ -143,7 +144,7 @@
   .body p {
     margin: 0 0 1.3em;
     font-size: clamp(17px, 1.6vw, 19px);
-    color: #e1e2e8;
+    color: var(--secondary);
     line-height: 1.84;
     white-space: pre-wrap;
     letter-spacing: -0.012em;

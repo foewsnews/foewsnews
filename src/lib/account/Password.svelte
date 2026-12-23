@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Feedback from '../ui/Feedback.svelte'
+  import { createFeedback } from '../ui/notifications.svelte'
   import { onDestroy } from 'svelte'
   import Eye from '@lucide/svelte/icons/eye'
   import EyeOff from '@lucide/svelte/icons/eye-off'
@@ -16,13 +18,19 @@
   let shown = $state([false, false])
   let errors = $state<Issues>({})
   let busy = $state(false)
-  let success = $state(false)
+  const feedback = createFeedback()
   let attempted = $state(false)
   let shaking = $state(false)
   let shakeTimer: ReturnType<typeof setTimeout> | undefined
   let shakeFrame: number | undefined
   const sampleCharacters = $derived(Array.from(sample))
   const missingRules = $derived(passwordRules.filter((rule) => !rule.test(next)))
+
+  const nextError = $derived(
+    attempted && missingRules.length
+      ? 'Still needed: ' + missingRules.map((rule) => rule.label.toLowerCase()).join(', ') + '.'
+      : errors.next
+  )
 
   function randomIndex(length: number) {
     const value = new Uint32Array(1)
@@ -80,7 +88,7 @@
       return
     }
     open = true
-    success = false
+    feedback.clear()
     sample = makeSample()
   }
 
@@ -108,7 +116,7 @@
     busy = false
     if (response.ok) {
       reset()
-      success = true
+      feedback.show('Password changed.')
     } else {
       errors = response.errors
       if (response.errors.next) pulse()
@@ -131,10 +139,10 @@
 {/snippet}
 
 <div class="password">
-  <button class="trigger" aria-expanded={open} onclick={openForm}
+  <button disabled={busy} class="trigger" aria-expanded={open} onclick={openForm}
     ><Key size={16} />Change password</button
   >
-  {#if success}<div class="good small" role="status">Password changed.</div>{/if}
+  <Feedback message={feedback.message} tone="success" />
   {#if open}
     <form class="stack" novalidate onsubmit={change}>
       <div class="field">
@@ -146,10 +154,11 @@
             bind:value={current}
             autocomplete="current-password"
             aria-invalid={!!errors.current}
+            aria-describedby={errors.current ? 'current-error' : undefined}
             oninput={() => (errors.current = '')}
           />{@render reveal(0)}
         </div>
-        {#if errors.current}<span class="error">{errors.current}</span>{/if}
+        <Feedback id="current-error" message={errors.current} />
       </div>
       <div class="field">
         <label for="next">New password</label>
@@ -159,7 +168,8 @@
             type={shown[1] ? 'text' : 'password'}
             bind:value={next}
             autocomplete="new-password"
-            aria-invalid={!!errors.next || (attempted && missingRules.length > 0)}
+            aria-invalid={!!nextError}
+            aria-describedby={nextError ? 'next-error' : undefined}
             oninput={() => (errors.next = '')}
           />{@render reveal(1)}
         </div>
@@ -171,8 +181,7 @@
             type="button"
             class="refresh"
             aria-label="Generate another example"
-            onclick={() => (sample = makeSample())}
-            ><RefreshCw size={14} /></button
+            onclick={() => (sample = makeSample())}><RefreshCw size={14} /></button
           >
         </div>
         <div class="sample" class:shake={shaking} aria-live="polite">
@@ -180,7 +189,7 @@
             <span class:matched={sampleMatched(character)}>{character}</span>
           {/each}
         </div>
-        <p class="hint">Your password does not need to match. Use the example as inspiration.</p>
+        <p class="hint">Use your own mix of letters, numbers and symbols.</p>
         <div class="criteria">
           {#each passwordRules as rule (rule.label)}
             <span class:met={rule.test(next)}>
@@ -188,18 +197,14 @@
             </span>
           {/each}
         </div>
-        {#if attempted && missingRules.length}
-          <p class="error" role="alert">
-            Still missing: {missingRules.map((rule) => rule.label.toLowerCase()).join(', ')}.
-          </p>
-        {/if}
-        {#if errors.next && !missingRules.length}<p class="error" role="alert">{errors.next}</p>{/if}
+        <Feedback id="next-error" message={nextError} />
       </div>
-      {#if errors.form}<div class="notice" role="alert">{errors.form}</div>{/if}
+      <Feedback message={errors.form} />
       <div class="row">
         <button type="submit" class="pill primary" disabled={busy}>Update password</button><button
           type="button"
           class="pill"
+          disabled={busy}
           onclick={reset}>Cancel</button
         >
       </div>
@@ -217,7 +222,7 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: #c7c9d4;
+    color: var(--subtle);
   }
   .trigger {
     min-height: 34px;
@@ -253,7 +258,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    color: #c9cbd6;
+    color: var(--subtle);
     font-size: 12px;
   }
   .refresh {
@@ -278,8 +283,10 @@
     letter-spacing: 0.035em;
   }
   .sample span {
-    color: #777b89;
-    transition: color 0.18s, text-shadow 0.18s;
+    color: var(--quiet);
+    transition:
+      color var(--quick),
+      text-shadow var(--quick);
   }
   .sample span.matched {
     color: var(--green);

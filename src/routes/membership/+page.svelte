@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getPageFeedback } from '$lib/ui/notifications.svelte'
   import { page } from '$app/state'
   import { goto } from '$app/navigation'
   import { access, plans } from '$lib/domain'
@@ -15,9 +16,8 @@
   const caps = $derived(access(user))
   let checkout = $state<'originals' | 'pro' | null>(null),
     confirm = $state(false),
-    message = $state(''),
-    error = $state(''),
     busy = $state(false)
+  const feedback = getPageFeedback()
   let selected = $state<number | null>(null)
   const teaser = $derived(
     data.stories.find(
@@ -27,24 +27,23 @@
   )
   const tiers = ['originals', 'pro'] as const
   async function cancel() {
+    if (busy) return
     busy = true
     const response = await send({ kind: 'membership', tier: 'free' })
     busy = false
     confirm = false
-    if (!response.ok) error = response.errors.form
-    else message = 'Your membership has ended.'
+    if (response.ok) feedback.show('Membership ended.')
+    else feedback.show(response.errors.form, 'error')
   }
   function success() {
     checkout = null
-    message = 'Your membership is active.'
+    feedback.show('Your membership is active.')
     if (teaser) goto('/story/' + teaser.id)
   }
 </script>
 
 <svelte:head><title>Membership • Foews</title></svelte:head>
 <h1 class="section">Membership</h1>
-{#if message}<p class="good" role="status">{message}</p>{/if}
-{#if error}<div class="notice" role="alert">{error}</div>{/if}
 {#if caps.readOnly}
   <p>This account has read-only access.</p>
 {:else}
@@ -83,9 +82,8 @@
             </div>
           {:else if tier === 'originals' && (caps.admin || caps.guest)}
             <a class="pill" href="/originals">Read Originals</a>
-          {:else}<button
-              class="pill primary"
-              onclick={() => (checkout = tier)}>Choose {plans[tier].name}<Chevron /></button
+          {:else}<button class="pill primary" onclick={() => (checkout = tier)}
+              >Choose {plans[tier].name}<Chevron /></button
             >{/if}
         </div>
       </section>
@@ -152,17 +150,26 @@
     {success}
   />{/if}
 {#if confirm}
-  <Dialog label="Cancel membership" art="pine" close={() => (confirm = false)}>
+  <Dialog
+    label="Cancel membership"
+    art="pine"
+    close={() => {
+      if (!busy) confirm = false
+    }}
+  >
     <h2>End your membership?</h2>
     <p>
       {caps.admin
         ? 'Your editorial access will stay active.'
-        : 'Originals will lock and subscription prompts will return.'}
+        : caps.guest
+          ? 'You’ll keep guest access to Originals.'
+          : 'You’ll lose access to Originals and see subscription prompts again.'}
       {caps.tools ? 'Both API keys will be revoked.' : ''}
     </p>
     <div class="row">
       <button class="pill danger" disabled={busy} onclick={cancel}>End membership</button><button
         class="pill"
+        disabled={busy}
         onclick={() => (confirm = false)}>Keep plan</button
       >
     </div>
@@ -231,9 +238,9 @@
     display: flex;
     flex-direction: column;
     transition:
-      transform 0.24s var(--ease),
-      border-color 0.24s var(--ease),
-      background 0.24s var(--ease);
+      transform var(--motion),
+      border-color var(--quick),
+      background-color var(--quick);
   }
   .tool-card:hover {
     transform: translateY(-3px);
@@ -244,7 +251,7 @@
     position: relative;
     overflow: hidden;
     aspect-ratio: 16 / 9;
-    background: #090a10;
+    background: var(--page);
   }
   .tool-art:after {
     content: '';
@@ -259,7 +266,7 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
-    transition: transform 0.55s var(--ease);
+    transition: transform var(--photo-motion);
   }
   .tool-card:hover .tool-art img {
     transform: scale(1.055);
@@ -284,8 +291,8 @@
     margin: 0;
     transform-origin: left center;
     transition:
-      color 0.2s var(--ease),
-      transform 0.24s var(--ease);
+      color var(--quick),
+      transform var(--motion);
   }
   .tool-card:nth-child(2) .tool-title {
     color: var(--rose);

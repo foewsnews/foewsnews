@@ -101,7 +101,7 @@
     display: grid;
     gap: 6px;
     font-size: 14px;
-    color: #eaebf2;
+    color: var(--text);
   }
   .promo strong {
     font-size: clamp(23px, 3vw, 36px);
@@ -110,7 +110,7 @@
     letter-spacing: -0.04em;
   }
   .promo .kicker {
-    color: #ffb4d7;
+    color: var(--blush);
   }
   .pill {
     background: #121219a6;

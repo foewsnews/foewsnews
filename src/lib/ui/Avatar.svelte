@@ -1,11 +1,12 @@
 <script lang="ts">
   import Photo from './Photo.svelte'
   import type { Art } from '../art'
-  let { art, size = 26 }: { art: Art; size?: number } = $props()
+  let { art, size = 26 }: { art: Art; size?: number | 'person' } = $props()
+  const diameter = $derived(size === 'person' ? 'var(--person-size)' : size + 'px')
 </script>
 
-<span class="avatar" style:width={size + 'px'} style:height={size + 'px'}
-  ><Photo {art} size={size > 72 ? 480 : 128} /></span
+<span class="avatar" style:width={diameter} style:height={diameter}
+  ><Photo {art} size={size !== 'person' && size > 72 ? 480 : 128} /></span
 >
 
 <style>

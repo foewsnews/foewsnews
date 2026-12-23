@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Feedback from '../ui/Feedback.svelte'
   import { untrack } from 'svelte'
   import { plans, type Viewer, type Issues } from '../domain'
   import { send } from '../client'
@@ -24,12 +25,13 @@
   const result = $derived(billingSchema.safeParse(billing))
   const errors: Issues = $derived(result.success ? {} : issues(result.error))
   function problem(id: string) {
-    return (attempted || touched[id]) && errors[id]
+    return attempted || touched[id] ? errors[id] : undefined
   }
   async function checkout(e: SubmitEvent) {
     e.preventDefault()
     attempted = true
     if (busy || !result.success) return
+    message = ''
     busy = true
     const response = await send({ kind: 'membership', tier, payment: 'test-card' })
     busy = false
@@ -43,7 +45,13 @@
   }
 </script>
 
-<Dialog label="Checkout" art={tier === 'pro' ? 'coil' : 'orchid'} {close}>
+<Dialog
+  label="Checkout"
+  art={tier === 'pro' ? 'coil' : 'orchid'}
+  close={() => {
+    if (!busy) close()
+  }}
+>
   <h2>Foews {plans[tier].name}</h2>
   <p class="small">Use the test card only. No money changes hands.</p>
   <form onsubmit={checkout} class="stack" autocomplete="off" novalidate>
@@ -54,7 +62,7 @@
         bind:value={billing.name}
         onblur={() => (touched.name = true)}
         aria-invalid={!!problem('name')}
-      />{#if problem('name')}<span class="error" id="billing-name">{errors.name}</span>{/if}</label
+      /><Feedback id="billing-name" message={problem('name')} /></label
     >
     <label class="field"
       ><span>Billing email</span><input
@@ -64,7 +72,7 @@
         bind:value={billing.email}
         aria-invalid={!!problem('email')}
         onblur={() => (touched.email = true)}
-      />{#if problem('email')}<span class="error" id="billing-email">{errors.email}</span>{/if}</label
+      /><Feedback id="billing-email" message={problem('email')} /></label
     >
     <button class="pill fill" type="button" onclick={fill}>Fill test card</button>
     <label class="field"
@@ -77,7 +85,7 @@
         bind:value={billing.card}
         aria-invalid={!!problem('card')}
         onblur={() => (touched.card = true)}
-      />{#if problem('card')}<span class="error" id="billing-card">{errors.card}</span>{/if}</label
+      /><Feedback id="billing-card" message={problem('card')} /></label
     >
     <div class="dates">
       <label class="field"
@@ -97,8 +105,7 @@
           }}
           onblur={() => (touched.expiry = true)}
           aria-invalid={!!problem('expiry')}
-        />{#if problem('expiry')}<span class="error" id="billing-expiry">{errors.expiry}</span
-          >{/if}</label
+        /><Feedback id="billing-expiry" message={problem('expiry')} /></label
       >
       <label class="field"
         ><span>CVC</span><input
@@ -111,11 +118,14 @@
           bind:value={billing.cvc}
           aria-invalid={!!problem('cvc')}
           onblur={() => (touched.cvc = true)}
-        />{#if problem('cvc')}<span class="error" id="billing-cvc">{errors.cvc}</span>{/if}</label
+        /><Feedback id="billing-cvc" message={problem('cvc')} /></label
       >
     </div>
-    {#if user.tier === 'pro'}<p class="warn small">Switching plans will revoke both Pro keys.</p>{/if}
-    {#if message}<div class="notice" role="alert">{message}</div>{/if}
+    {#if user.tier === 'pro'}<Feedback
+        tone="warning"
+        message="Switching plans will revoke both Pro keys."
+      />{/if}
+    <Feedback {message} />
     <button type="submit" class="pill primary" disabled={busy}
       >{user.tier === 'free' ? 'Subscribe' : 'Switch plan'} · {plans[tier].price}/month</button
     >

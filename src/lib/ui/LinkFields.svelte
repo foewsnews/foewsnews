@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Feedback from './Feedback.svelte'
   import { linkErrors, repeatedLink } from '../validate'
   let {
     values = $bindable(),
@@ -27,7 +28,7 @@
         aria-invalid={!!problems[i]}
         onblur={() => (touched[i] = true)}
       />
-      {#if problems[i]}<span id={id + 'error' + i} class="error">{problems[i]}</span>{/if}
+      <Feedback id={id + 'error' + i} message={problems[i]} />
     </div>
   {/each}
 </div>
@@ -41,9 +42,8 @@
   }
   .links > div {
     min-width: 0;
-  }
-  .error {
-    margin: 5px 2px 0;
+    display: grid;
+    gap: 5px;
   }
   input {
     font-size: 14px;

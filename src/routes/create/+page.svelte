@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Feedback from '$lib/ui/Feedback.svelte'
+  import { getPageFeedback } from '$lib/ui/notifications.svelte'
   import { untrack, tick } from 'svelte'
   import { goto } from '$app/navigation'
   import { access, roster, type Issues } from '$lib/domain'
@@ -14,6 +16,7 @@
   import Avatar from '$lib/ui/Avatar.svelte'
   import type { PageProps } from './$types'
   let { data }: PageProps = $props()
+  const feedback = getPageFeedback()
   const user = $derived(data.viewer)
   const caps = $derived(access(user))
   const areas = Object.entries(regions).map(([id, name]) => ({
@@ -70,6 +73,7 @@
         files = []
         proof = []
         await goto('/story/' + outcome.id)
+        feedback.show('Your story is live.')
         return
       }
       errors = outcome.errors
@@ -124,8 +128,13 @@
     {:else}
       <label class="field"
         ><span>Byline</span>
-        <input aria-label="Byline" bind:value={draft.author} aria-invalid={!!problems.author} />
-        {#if problems.author}<span class="error">{problems.author}</span>{/if}
+        <input
+          aria-label="Byline"
+          bind:value={draft.author}
+          aria-invalid={!!problems.author}
+          aria-describedby={problems.author ? 'byline-error' : undefined}
+        />
+        <Feedback id="byline-error" message={problems.author} />
       </label>
     {/if}
     <section aria-label="Article text" class="page stack">
@@ -147,7 +156,7 @@
         style="body"
         label="Article body"
         bind:value={draft.body}
-        placeholder="Bacon ipsum dolor amet, sunny-side eggs and a sleepy dog under the breakfast table…"
+        placeholder="Start writing your story…"
         problem={problems.body}
       />
     </section>
@@ -172,9 +181,7 @@
         <Uploader bind:files={proof} used={total(files)} strict />
       {/if}
     </div>
-    {#if problems.form || problems.files}<p class="notice" role="alert">
-        {problems.form || problems.files}
-      </p>{/if}
+    <Feedback message={problems.form || problems.files} />
     <div class="publish between">
       <span class="mono small dim">{count} {count === 1 ? 'word' : 'words'}</span>
       <button class="pill primary" type="submit" disabled={busy}
@@ -209,9 +216,6 @@
   }
   hr {
     margin-block: 5px;
-  }
-  .notice {
-    margin-top: 10px;
   }
   @media (max-width: 530px) {
     .pickers {

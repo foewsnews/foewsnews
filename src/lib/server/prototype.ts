@@ -2,9 +2,9 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import {
   access,
   actionsFor,
+  attachmentLimitMessage,
   limit,
   products,
-  roleNames,
   noPermission,
   type Article,
   type Outcome,
@@ -17,7 +17,7 @@ import { artwork, cycle } from '../art'
 import { topics } from '../catalog'
 import { commandSchema, issues, type Command } from '../validate'
 import { Workspace, passwordMatches, encodePassword, type State, type Entry } from './repository'
-import { roleChangeIssue } from './roles'
+import { roleChangeIssue, roleLabel } from './roles'
 import { restoreMembership, suspendMembership } from './membership'
 import type { Newsroom } from './port'
 
@@ -37,12 +37,12 @@ function viewerFor(state: State): Viewer {
     keys: { quotidiano: !!a.keys.quotidiano, giornalista: !!a.keys.giornalista }
   }
 }
-function present(state: State, entry: Entry): Story {
+function present(state: State, entry: Entry, admin: boolean): Story {
   const { by, body: _body, created, ...rest } = entry
   const liked = state.accounts[state.active].liked.includes(entry.id)
   const published = created ? age(Date.now() - created) : rest.published
   const writer = state.authors[by]
-  const visibleWriter = access(viewerFor(state)).admin ? writer : { ...writer, guest: false }
+  const visibleWriter = admin ? writer : { ...writer, guest: false }
   return { ...rest, writer: visibleWriter, liked, published }
 }
 function age(ms: number) {
@@ -54,8 +54,9 @@ function age(ms: number) {
 }
 function open(state: State, id: number): Article | null {
   const entry = state.posts.find((post) => post.id === id && !post.deleted)
-  if (!entry || (entry.region === 'originals' && !access(viewerFor(state)).originals)) return null
-  return { ...present(state, entry), body: entry.body }
+  const caps = access(state.accounts[state.active])
+  if (!entry || (entry.region === 'originals' && !caps.originals)) return null
+  return { ...present(state, entry, caps.admin), body: entry.body }
 }
 function fail(message: string, field = 'form'): Outcome {
   return { ok: false, errors: { [field]: message } }
@@ -67,7 +68,6 @@ function evidence(verifier: string, links: string[]): Evidence {
   return { date: new Date().toISOString(), verifier, links, files: [] }
 }
 const bytes = (files: { size: number }[]) => files.reduce((n, f) => n + f.size, 0)
-const maxFiles = 'Keep all attachments for this post within 10 MB.'
 const reportWindow = 15 * 60 * 1000
 const maxReports = 3
 
@@ -98,9 +98,9 @@ async function apply(
     else if (wasBanned && !willBeBanned) restoreMembership(target)
 
     target.roles = [...c.roles]
-    target.label = c.roles.map((role) => roleNames[role]).join(' + ') || 'Reader'
+    target.label = roleLabel(target.roles)
     const author = s.authors[target.id]
-    if (author) author.guest = target.roles.includes('guest') && !target.roles.includes('banned')
+    if (author) author.guest = access(target).guest
     return ok
   }
   if (caps.readOnly && c.kind !== 'settings') return fail(noPermission)
@@ -109,7 +109,7 @@ async function apply(
     return fail('Unexpected attachments.')
   if (new Set(proof.map((file) => file.name.toLowerCase() + '|' + file.size)).size !== proof.length)
     return fail('Choose different files for your fact-check.', 'files')
-  if (bytes(uploads) + bytes(proof) > limit) return fail(maxFiles, 'files')
+  if (bytes(uploads) + bytes(proof) > limit) return fail(attachmentLimitMessage, 'files')
   switch (c.kind) {
     case 'avatar':
       account.avatar = c.avatar
@@ -169,7 +169,7 @@ async function apply(
       if (c.original) {
         const name = c.author.trim()
         const known = Object.values(s.authors).find((w) => w.name.toLowerCase() === name.toLowerCase())
-        if (known && s.accounts[known.id] && access(viewerFor({ ...s, active: known.id })).readOnly)
+        if (known && s.accounts[known.id] && access(s.accounts[known.id]).readOnly)
           return fail('Choose an active writer.', 'author')
         by = known?.id ?? randomUUID()
         if (!known) s.authors[by] = { id: by, name, guest: false, avatar: cycle(artwork, id) }
@@ -204,7 +204,7 @@ async function apply(
   }
   const entry = s.posts.find((p) => p.id === c.id)
   if (!entry) return fail('This post is unavailable.')
-  const permissions = actionsFor(user, present(s, entry))
+  const permissions = actionsFor(user, present(s, entry, caps.admin))
   switch (c.kind) {
     case 'report': {
       if (!permissions.report) return fail('You can’t report this post.')
@@ -215,7 +215,7 @@ async function apply(
           ok: false,
           limited: true,
           errors: {
-            text: 'Thanks for looking out for the community. Please save reports for serious issues and try again in 15 minutes. For detailed feedback, email us.'
+            text: 'You’ve sent three reports. Try again in 15 minutes or email us at'
           }
         }
       account.reports.push(now)
@@ -224,7 +224,7 @@ async function apply(
     }
     case 'verify':
       if (!permissions.verify) return fail('This post can’t be checked by this account.')
-      if (bytes(entry.files) + bytes(proof) > limit) return fail(maxFiles, 'files')
+      if (bytes(entry.files) + bytes(proof) > limit) return fail(attachmentLimitMessage, 'files')
       entry.verification = evidence(user.name, c.sources)
       entry.verification.files = await db.attach(proof)
       return ok
@@ -246,34 +246,35 @@ async function apply(
 
 export function localNewsroom(db: Workspace): Newsroom {
   return {
-    overview: (includeDirectory = false) =>
+    overview: ({ includeDirectory, includePersonas } = {}) =>
       db.transaction(async (s) => {
         const viewer = viewerFor(s)
         const caps = access(viewer)
-        const all = s.posts.map((entry) => present(s, entry))
+        const all = s.posts.map((entry) => present(s, entry, caps.admin))
         const stories = all
           .filter((p) => !p.deleted)
           .map((p) =>
-            p.region !== 'originals' || access(viewer).originals
+            p.region !== 'originals' || caps.originals
               ? p
               : { ...p, verification: null, resources: [], files: [] }
           )
         const deleted = all.filter((p) => actionsFor(viewer, p).restore)
-        const personas = Object.values(s.accounts).map(({ id, name, roles }) => ({
-          id,
-          name,
-          roles: caps.admin || id === viewer.id ? [...roles] : null
-        }))
-        const managedAccounts = caps.admin && includeDirectory
-          ? Object.values(s.accounts)
-              .map(({ id, name, avatar, roles }) => ({
+        const personas = includePersonas
+          ? Object.values(s.accounts).map(({ id, name, roles }) => ({
+              id,
+              name,
+              roles: caps.admin || id === viewer.id ? [...roles] : null
+            }))
+          : undefined
+        const managedAccounts =
+          caps.admin && includeDirectory
+            ? Object.values(s.accounts).map(({ id, name, avatar, roles }) => ({
                 id,
                 name,
                 avatar,
                 roles: [...roles]
               }))
-              .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
-          : undefined
+            : undefined
         return {
           result: {
             viewer,

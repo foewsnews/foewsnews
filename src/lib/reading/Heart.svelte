@@ -1,15 +1,16 @@
 <script lang="ts">
+  import { getPageFeedback } from '../ui/notifications.svelte'
   import Heart from '@lucide/svelte/icons/heart'
   import type { Story } from '../domain'
   import { send } from '../client'
   let { story, enabled }: { story: Story; enabled: boolean } = $props()
-  let busy = $state(false),
-    message = $state('')
+  const feedback = getPageFeedback()
+  let busy = $state(false)
   async function react() {
     if (busy || !enabled) return
     busy = true
     const outcome = await send({ kind: 'react', id: story.id, liked: !story.liked })
-    message = outcome.ok ? '' : outcome.errors.form
+    if (!outcome.ok) feedback.show(outcome.errors.form, 'error')
     busy = false
   }
 </script>
@@ -26,7 +27,6 @@
       >{/key}
     {story.likes}
   </button>
-  {#if message}<span class="notice" role="alert">{message}</span>{/if}
 </span>
 
 <style>
@@ -40,7 +40,7 @@
     border: 1px solid var(--line);
     border-radius: 24px;
     padding: 0 12px;
-    color: #c3c4cf;
+    color: var(--subtle);
     display: inline-flex;
     align-items: center;
     font-size: 12px;
@@ -49,16 +49,19 @@
   }
   button:is(:hover, :focus-visible):not(:disabled),
   button[aria-pressed='true'] {
-    color: #ff737f;
+    color: var(--red);
     border-color: #ff6b7b4d;
     background: #ff455214;
     box-shadow: 0 0 18px #ff5b730d;
   }
-  button:hover span {
+  button span {
+    transition: transform var(--motion);
+  }
+  button:hover:not(:disabled) span {
     transform: scale(1.09);
   }
   .beat {
-    animation: beat 0.4s var(--ease);
+    animation: beat var(--emphasis);
   }
   @keyframes beat {
     0% {
@@ -70,13 +73,5 @@
     100% {
       transform: scale(1);
     }
-  }
-  .notice {
-    position: absolute;
-    bottom: 40px;
-    right: 0;
-    width: 180px;
-    background: #321a22;
-    z-index: 4;
   }
 </style>

@@ -5,7 +5,7 @@ import { randomUUID, randomInt, randomBytes, scrypt, timingSafeEqual } from 'nod
 import { promisify } from 'node:util'
 import fixtures from './fixtures.json'
 import {
-  roleNames,
+  access,
   type Article,
   type Identity,
   type Product,
@@ -14,7 +14,7 @@ import {
   type Writer,
   type Attachment
 } from '../domain'
-import { rolesFor } from './roles'
+import { roleLabel, rolesFor } from './roles'
 import { suspendMembership, type SuspendedMembership } from './membership'
 
 const derive = promisify(scrypt)
@@ -65,7 +65,7 @@ async function ensureAuthorAccounts(state: State): Promise<boolean> {
     state.accounts[author.id] = {
       id: author.id,
       login: email,
-      label: 'Reader',
+      label: roleLabel(roles),
       email,
       name: author.name,
       avatar: author.avatar,
@@ -92,27 +92,28 @@ async function initialize(): Promise<State> {
     structuredClone(fixtures.authors as Writer[]).map((w) => [w.id, w])
   )
   const members = [
-    ['alex-morgan', 'alex.morgan@example.com', 'Reader'],
-    ['maya-chen', 'maya.chen@example.com', 'Administrator'],
-    ['elena-fischer', 'elena.fischer@example.com', 'Verifier'],
-    ['jordan-blake', 'jordan.blake@example.com', 'Guest'],
-    ['dave-wilson', 'admin@foews.example', 'Administrator + Verifier'],
-    ['theo-park', 'banned@foews.example', 'Read only']
+    ['alex-morgan', 'alex.morgan@example.com'],
+    ['maya-chen', 'maya.chen@example.com'],
+    ['elena-fischer', 'elena.fischer@example.com'],
+    ['jordan-blake', 'jordan.blake@example.com'],
+    ['dave-wilson', 'admin@foews.example'],
+    ['theo-park', 'banned@foews.example']
   ]
   const hash = await encodePassword('Foews!Reader42')
   const accounts: Record<string, Account> = {}
-  for (const [id, login, label] of members) {
+  for (const [id, login] of members) {
+    const roles = rolesFor(login)
     accounts[id] = {
       id,
       login,
-      label,
+      label: roleLabel(roles),
       email: login,
       name: authors[id].name,
       avatar: authors[id].avatar,
       country: '',
       phone: '',
       tier: 'free',
-      roles: rolesFor(login),
+      roles,
       hash,
       keys: {},
       liked: [],
@@ -122,9 +123,7 @@ async function initialize(): Promise<State> {
     }
   }
   for (const person of Object.values(authors))
-    if (accounts[person.id])
-      person.guest =
-        accounts[person.id].roles.includes('guest') && !accounts[person.id].roles.includes('banned')
+    if (accounts[person.id]) person.guest = access(accounts[person.id]).guest
   return {
     active: members[0][0],
     authors,
@@ -142,8 +141,7 @@ export class Workspace {
   private root: string
   constructor(
     session: string,
-    dir =
-      process.env.FOEWS_DATA_DIR ||
+    dir = process.env.FOEWS_DATA_DIR ||
       join(process.env.VERCEL === '1' ? tmpdir() : homedir(), '.foews', 'v1')
   ) {
     if (!/^[a-f0-9]{64}$/.test(session)) throw new Error('Invalid workspace')
@@ -163,19 +161,18 @@ export class Workspace {
             account.roles = rolesFor(account.login)
             migrated = true
           }
-          const label = account.roles.map((role) => roleNames[role]).join(' + ') || 'Reader'
+          const label = roleLabel(account.roles)
           if (account.label !== label) {
             account.label = label
             migrated = true
           }
           const author = state.authors[account.id]
-          const banned = account.roles.includes('banned')
-          const guest = account.roles.includes('guest') && !banned
+          const { guest, readOnly } = access(account)
           if (author && author.guest !== guest) {
             author.guest = guest
             migrated = true
           }
-          if (banned && suspendMembership(account)) migrated = true
+          if (readOnly && suspendMembership(account)) migrated = true
         }
       } catch (error) {
         if (!missing(error)) throw error

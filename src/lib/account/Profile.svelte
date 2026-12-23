@@ -1,7 +1,10 @@
 <script lang="ts">
   import { onDestroy, untrack, tick } from 'svelte'
-  import { access, contact, roleNames, type Identity, type Viewer, type Issues } from '../domain'
+  import { access, contact, visibleRoles, type Identity, type Viewer, type Issues } from '../domain'
   import { artwork, cycle } from '../art'
+  import Feedback from '../ui/Feedback.svelte'
+  import { createFeedback } from '../ui/notifications.svelte'
+  import RoleBadge from '../ui/RoleBadge.svelte'
   import Photo from '../ui/Photo.svelte'
   import Dialog from '../ui/Dialog.svelte'
   import Chevron from '../ui/Chevron.svelte'
@@ -26,39 +29,37 @@
     busy = $state(false),
     flashed = $state(false),
     restricted = $state(false)
-  let errors = $state<Issues>({}),
-    message = $state('')
-  let noticeTimer: ReturnType<typeof setTimeout>, flashTimer: ReturnType<typeof setTimeout>
-  onDestroy(() => {
-    clearTimeout(noticeTimer)
-    clearTimeout(flashTimer)
-  })
+  const feedback = createFeedback()
+  let errors = $state<Issues>({})
+  let flashTimer: ReturnType<typeof setTimeout>
+  onDestroy(() => clearTimeout(flashTimer))
   function flash() {
     flashed = true
     clearTimeout(flashTimer)
     flashTimer = setTimeout(() => (flashed = false), 670)
-  }
-  function savedMessage() {
-    message = 'Saved'
-    clearTimeout(noticeTimer)
-    noticeTimer = setTimeout(() => (message = ''), 1800)
   }
   async function start(field: typeof editing) {
     if (busy || rotating || readOnly || editing === field) return
     if (editing && !(await save())) return
     editing = field
     errors = {}
-    message = ''
+    feedback.clear()
     await tick()
     document.getElementById('edit-' + field)?.focus()
   }
-  function cancel() {
+  async function finishEditing() {
+    const field = editing
     editing = null
     errors = {}
+    await tick()
+    document.getElementById('profile-' + field)?.focus({ preventScroll: true })
+  }
+  function cancel() {
     profile = saved()
+    finishEditing()
   }
   async function save() {
-    if (busy || rotating || readOnly) return false
+    if (!editing || busy || rotating || readOnly) return false
     const parsed = identitySchema.safeParse(profile)
     if (!parsed.success) {
       errors = issues(parsed.error)
@@ -73,10 +74,9 @@
       )
       return false
     }
-    errors = {}
-    editing = null
     profile = parsed.data
-    savedMessage()
+    await finishEditing()
+    feedback.show('Profile saved.')
     return true
   }
   async function rotate(direction: number) {
@@ -85,7 +85,7 @@
     profile.avatar = cycle(artwork, artwork.indexOf(profile.avatar) + direction)
     if (rotating) return
     rotating = true
-    message = ''
+    feedback.clear()
     errors.form = ''
     let desired
     do {
@@ -98,13 +98,14 @@
       }
     } while (profile.avatar !== desired)
     rotating = false
-    if (!errors.form) savedMessage()
+    if (!errors.form) feedback.show('Profile image saved.')
   }
 </script>
 
 <svelte:window
   onkeydown={(e) => {
-    if (editing && !busy && !rotating && e.key === 'Escape') cancel()
+    if (editing && !busy && !rotating && e.key === 'Escape' && !document.querySelector('dialog[open]'))
+      cancel()
   }}
 />
 <div class="card">
@@ -122,38 +123,31 @@
     <div class="details">
       <div class="row">
         {#if readOnly}
-          <button class="badge role-banned" type="button" onclick={() => (restricted = true)}
-            >Banned</button
+          <button
+            class="role-trigger"
+            aria-haspopup="dialog"
+            type="button"
+            onclick={() => (restricted = true)}><RoleBadge kind="banned" /></button
           >
         {:else}
-          {#each user.roles as role (role)}
-            <span class={['badge', 'role-' + role]}>{roleNames[role]}</span>
+          {#each visibleRoles(user.roles) as role (role)}
+            <RoleBadge kind={role} />
           {/each}
           <a href="/membership" class={['badge', 'tier-' + user.tier]}
             >{user.tier === 'pro' ? 'Pro' : user.tier === 'originals' ? 'Originals' : 'Free'}</a
           >
         {/if}
-        <span class="good small" role="status">{message}</span>
+        <Feedback message={feedback.message} tone="success" />
       </div>
       <form
         onsubmit={(e) => {
           e.preventDefault()
           save()
         }}
-        onkeydown={(event) => {
-          if (
-            editing &&
-            event.target instanceof HTMLInputElement &&
-            event.key === 'Enter' &&
-            !event.isComposing
-          ) {
-            event.preventDefault()
-            save()
-          }
-        }}
         novalidate
       >
         {#if editing === 'name'}
+          <h1 class="sr">{user.name}</h1>
           <input
             class="heading"
             aria-label="Display name"
@@ -161,17 +155,20 @@
             bind:value={profile.name}
             autocomplete="name"
             aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? 'profile-name-error' : undefined}
+            disabled={busy}
             oninput={() => (errors.name = '')}
           />
         {:else}<h1>
             <button
               type="button"
-              aria-label={'Edit display name, ' + user.name}
+              id="profile-name"
+              aria-label={readOnly ? user.name : 'Edit display name, ' + user.name}
               disabled={readOnly}
               onclick={() => start('name')}>{user.name}</button
             >
           </h1>{/if}
-        {#if errors.name}<span class="error">{errors.name}</span>{/if}
+        <Feedback id="profile-name-error" message={errors.name} />
         {#if editing === 'email'}<input
             id="edit-email"
             aria-label="Email"
@@ -179,16 +176,19 @@
             autocomplete="email"
             bind:value={profile.email}
             aria-invalid={!!errors.email}
+            aria-describedby={errors.email ? 'profile-email-error' : undefined}
+            disabled={busy}
             oninput={() => (errors.email = '')}
           />
         {:else}<button
             type="button"
             class="editable"
             disabled={readOnly}
-            aria-label={'Edit email, ' + user.email}
+            id="profile-email"
+            aria-label={readOnly ? user.email : 'Edit email, ' + user.email}
             onclick={() => start('email')}>{user.email}</button
           >{/if}
-        {#if errors.email}<span class="error">{errors.email}</span>{/if}
+        <Feedback id="profile-email-error" message={errors.email} />
         {#if editing === 'phone'}
           <div class="phone">
             <input
@@ -199,6 +199,8 @@
               aria-label="Country code"
               bind:value={profile.country}
               aria-invalid={!!errors.country}
+              aria-describedby={errors.country ? 'profile-country-error' : undefined}
+              disabled={busy}
               oninput={() => (errors.country = '')}
             />
             <input
@@ -208,15 +210,18 @@
               placeholder="202 555 0146"
               bind:value={profile.phone}
               aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? 'profile-phone-error' : undefined}
+              disabled={busy}
               oninput={() => (errors.phone = '')}
             />
           </div>
-          {#if errors.country}<span class="error">{errors.country}</span>{/if}
-          {#if errors.phone}<span class="error">{errors.phone}</span>{/if}
+          <Feedback id="profile-country-error" message={errors.country} />
+          <Feedback id="profile-phone-error" message={errors.phone} />
         {:else}
           <div class={['phone-entry', { missing: !user.phone }]}>
             <Phone size={16} aria-hidden="true" />
             <button
+              id="profile-phone"
               class="editable"
               type="button"
               disabled={readOnly}
@@ -230,9 +235,16 @@
           </div>
         {/if}
         {#if editing}
-          <span class="edit-hint small" aria-live="polite">Press Enter to save</span>
+          <div class="edit-actions row">
+            <button type="submit" class="pill primary" disabled={busy || rotating}
+              >{busy ? 'Saving…' : 'Save'}</button
+            >
+            <button type="button" class="pill" disabled={busy || rotating} onclick={cancel}
+              >Cancel</button
+            >
+          </div>
         {/if}
-        {#if errors.form}<div class="notice" role="alert">{errors.form}</div>{/if}
+        <Feedback message={errors.form} />
       </form>
       {#if !readOnly}<Password />{/if}
     </div>
@@ -261,7 +273,7 @@
     isolation: isolate;
     overflow: hidden;
     padding: clamp(28px, 5vw, 62px);
-    background: #16171d;
+    background: var(--surface);
     border-radius: var(--radius);
     border: 1px solid var(--line);
   }
@@ -347,11 +359,12 @@
     border-radius: 8px;
     line-height: 1.3;
   }
-  button:disabled {
+  h1 button:disabled,
+  .editable:disabled {
     opacity: 1;
   }
   .editable {
-    color: #dcdee7;
+    color: var(--secondary);
     font-size: 16px;
     min-height: 30px;
   }
@@ -366,25 +379,25 @@
     width: fit-content;
     max-width: 100%;
     padding: 0;
-    color: #f6f6f9;
+    color: var(--text);
     background: transparent;
     border: 0;
     border-radius: 0;
   }
   .phone-entry.missing {
-    color: #aeb0bd;
+    color: var(--muted);
     background: transparent;
   }
   .phone-entry:hover {
     background: transparent;
   }
   .phone-entry .editable {
-    color: #f6f6f9;
+    color: var(--text);
     font-size: 14px;
     min-height: 25px;
   }
   .phone-entry.missing .editable {
-    color: #c1c3ce;
+    color: var(--muted);
   }
   .phone-entry .editable:hover:not(:disabled) {
     color: var(--aqua);
@@ -395,7 +408,7 @@
     gap: 8px;
     width: 100%;
   }
-  .edit-hint {
+  .edit-actions {
     margin-top: 6px;
     color: var(--muted);
   }

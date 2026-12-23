@@ -1,15 +1,15 @@
 import { json } from '@sveltejs/kit'
 import type { RequestHandler } from './$types'
 import { commandSchema, issues } from '$lib/validate'
-import type { Outcome } from '$lib/domain'
+import { attachmentLimitMessage, limit, type Outcome } from '$lib/domain'
 
 const reply = (result: Outcome, status: number) =>
   json(result, { status, headers: { 'Cache-Control': 'no-store' } })
 export const POST: RequestHandler = async ({ request, locals, url }) => {
   if (request.headers.get('origin') !== url.origin)
     return reply({ ok: false, errors: { form: 'Open Foews in a new tab and try again.' } }, 403)
-  if (Number(request.headers.get('content-length')) > 12 * 1024 * 1024)
-    return reply({ ok: false, errors: { files: 'Keep attachments within 10 MB.' } }, 413)
+  if (Number(request.headers.get('content-length')) > limit + 2 * 1024 * 1024)
+    return reply({ ok: false, errors: { files: attachmentLimitMessage } }, 413)
   let data: FormData
   let payload: unknown
   try {

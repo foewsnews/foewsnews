@@ -1,8 +1,10 @@
 import type { Art } from './art'
 
 export type Tier = 'free' | 'originals' | 'pro'
-export type Product = 'quotidiano' | 'giornalista'
-export type Role = 'admin' | 'checker' | 'guest' | 'banned'
+export const products = ['quotidiano', 'giornalista'] as const
+export type Product = (typeof products)[number]
+export const roleOptions = ['admin', 'checker', 'guest', 'banned'] as const
+export type Role = (typeof roleOptions)[number]
 export type Topic = { id: string; name: string }
 export type Identity = { name: string; email: string; country: string; phone: string; avatar: Art }
 export type Writer = { id: string; name: string; avatar: Art; guest: boolean }
@@ -46,7 +48,7 @@ export type Overview = {
   viewer: Viewer
   stories: Story[]
   deleted: Story[]
-  personas: { id: string; name: string; roles: Role[] | null }[]
+  personas?: { id: string; name: string; roles: Role[] | null }[]
   managedAccounts?: AdminPersona[]
   seed: number
   edition: string
@@ -55,7 +57,7 @@ export type Issues = Record<string, string>
 export type Outcome =
   { ok: true; id?: number; key?: string } | { ok: false; errors: Issues; limited?: boolean }
 
-export function access(user: Viewer) {
+export function access(user: Pick<Viewer, 'roles' | 'tier'>) {
   const readOnly = user.roles.includes('banned')
   const guest = !readOnly && user.roles.includes('guest')
   const admin = !readOnly && user.roles.includes('admin')
@@ -78,35 +80,62 @@ export function actionsFor(user: Viewer, story: Story) {
   }
 }
 
-export function writersFor(stories: Story[]) {
-  return [
-    ...new Map(stories.filter((a) => !a.deleted).map((a) => [a.writer.id, a.writer])).values()
-  ].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
+type DirectoryWriter = Writer & { member?: AdminPersona; published: boolean }
+
+export function writersFor(stories: Story[], accounts: AdminPersona[] = []) {
+  const writers = new Map<string, DirectoryWriter>()
+  for (const { deleted, writer } of stories) {
+    if (!deleted && !writers.has(writer.id)) writers.set(writer.id, { ...writer, published: true })
+  }
+  for (const member of accounts) {
+    const { id, name, avatar, roles } = member
+    writers.set(id, {
+      id,
+      name,
+      avatar,
+      guest: visibleRoles(roles).includes('guest'),
+      member,
+      published: writers.has(id)
+    })
+  }
+  return [...writers.values()].sort((a, b) =>
+    a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
+  )
 }
-export function groupWriters(writers: Writer[], first: string, last: string) {
-  const groups = new Map<string, Writer[]>()
-  const clean = (s: string) => s.trim().toLowerCase()
+
+export function groupWriters(writers: DirectoryWriter[], first: string, last: string) {
+  const groups = new Map<string, DirectoryWriter[]>()
+  const firstName = first.trim().toLowerCase()
+  const lastName = last.trim().toLowerCase()
   for (const writer of writers) {
-    const [given, ...rest] = clean(writer.name).split(/\s+/)
-    if (!given.startsWith(clean(first)) || !rest.join(' ').startsWith(clean(last))) continue
+    const [given, ...rest] = writer.name.trim().toLowerCase().split(/\s+/)
+    if (!given || !given.startsWith(firstName) || !rest.join(' ').startsWith(lastName)) continue
     const letter = given[0].toUpperCase()
-    if (!groups.has(letter)) groups.set(letter, [])
-    groups.get(letter)!.push(writer)
+    const group = groups.get(letter)
+    if (group) group.push(writer)
+    else groups.set(letter, [writer])
   }
   return [...groups]
 }
+
 export const plans = {
   originals: { name: 'Originals', price: '€1.99' },
   pro: { name: 'Pro', price: '€4.99' }
 } as const
-export const products = ['quotidiano', 'giornalista'] as const
 export const roster = ['Elena Fischer', 'Foews Fact-Check Team']
 export const contact = 'contact@foews.com'
-export const limit = 10 * 1024 * 1024
-export const noPermission = 'This account is restricted from publishing, reactions, reports and member tools.'
+export const attachmentLimitMB = 10
+export const limit = attachmentLimitMB * 1024 * 1024
+export const attachmentLimitMessage = `Keep attachments within ${attachmentLimitMB} MB in total.`
+export const noPermission =
+  'This account is restricted from publishing, reactions, reports and member tools.'
 export const roleNames: Record<Role, string> = {
   admin: 'Administrator',
   checker: 'Verifier',
   guest: 'Guest',
   banned: 'Banned'
+}
+
+export function visibleRoles(roles: readonly Role[]): Role[] {
+  return roles.includes('banned') ? ['banned'] : roleOptions.filter((role) => roles.includes(role))
 }

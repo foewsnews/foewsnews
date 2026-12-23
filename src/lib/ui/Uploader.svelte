@@ -1,7 +1,8 @@
 <script lang="ts">
+  import Feedback from './Feedback.svelte'
   import Paperclip from '@lucide/svelte/icons/paperclip'
   import X from '@lucide/svelte/icons/x'
-  import { limit } from '../domain'
+  import { limit, attachmentLimitMB, attachmentLimitMessage } from '../domain'
   let {
     files = $bindable(),
     used = 0,
@@ -17,16 +18,14 @@
     message = ''
     warning = false
     if (total + incoming.reduce((sum, f) => sum + f.size, 0) > limit) {
-      message = 'Keep all attachments for this story within 10 MB.'
+      message = attachmentLimitMessage
       return
     }
     const list = [...files]
     for (const file of incoming) {
       if (list.some((f) => f.name.toLowerCase() === file.name.toLowerCase() && f.size === file.size)) {
         warning = !strict
-        message = strict
-          ? 'This file was already added. Choose a different one.'
-          : 'You added the same file twice.'
+        message = strict ? 'That file is already attached. Choose another.' : 'This file appears twice.'
         if (strict) continue
       }
       list.push(file)
@@ -43,9 +42,11 @@
       type="button"
       onclick={() => picker.click()}><Paperclip size={15} />Attach files</button
     >
-    <span class="small dim">{total ? (total / 1048576).toFixed(2) + ' / ' : ''}10 MB total</span>
+    <span class="small dim"
+      >{total ? (total / 1048576).toFixed(2) + ' / ' : ''}{attachmentLimitMB} MB total</span
+    >
   </div>
-  {#if message}<span class={warning ? 'warn small' : 'error'} role="status">{message}</span>{/if}
+  <Feedback {message} tone={warning ? 'warning' : 'error'} />
   {#each files as file, i (i)}
     <button
       class="item"

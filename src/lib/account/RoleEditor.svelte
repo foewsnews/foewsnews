@@ -1,35 +1,31 @@
 <script lang="ts">
   import Plus from '@lucide/svelte/icons/plus'
+  import Lock from '@lucide/svelte/icons/lock-keyhole'
   import Dialog from '../ui/Dialog.svelte'
-  import { roleNames, type AdminPersona, type Role } from '../domain'
+  import RoleBadge from '../ui/RoleBadge.svelte'
+  import Feedback from '../ui/Feedback.svelte'
+  import { roleNames, roleOptions, visibleRoles, type AdminPersona, type Role } from '../domain'
+  import { getPageFeedback } from '../ui/notifications.svelte'
   import { send } from '../client'
 
   let { member, viewerId }: { member: AdminPersona; viewerId: string } = $props()
-  const options: Role[] = ['admin', 'checker', 'guest', 'banned']
-  const visibleRoles = $derived(
-    member.roles.includes('banned') ? (['banned'] satisfies Role[]) : member.roles
-  )
+  const feedback = getPageFeedback()
+  const roles = $derived(visibleRoles(member.roles))
+  const self = $derived(member.id === viewerId)
+  let addButton = $state<HTMLButtonElement>()
   let open = $state(false)
   let draft = $state<Role[]>([])
   let busy = $state(false)
   let error = $state('')
 
   function edit() {
-    if (busy) return
     draft = [...member.roles]
     error = ''
     open = true
   }
 
-  function toggle(role: Role, checked: boolean) {
-    draft = checked ? [...draft, role] : draft.filter((item) => item !== role)
-  }
-
   function close() {
-    if (busy) return
-    open = false
-    draft = []
-    error = ''
+    if (!busy) open = false
   }
 
   async function save() {
@@ -38,71 +34,73 @@
     error = ''
     const result = await send({ kind: 'roles', id: member.id, roles: draft })
     busy = false
-    if (result.ok) close()
-    else error = result.errors.form ?? 'Those roles could not be saved.'
+    if (result.ok) {
+      close()
+      feedback.show('Roles saved for ' + member.name + '.')
+    } else error = result.errors.form ?? 'We couldn’t save these roles. Try again.'
   }
 </script>
 
-<div class="role-tools" class:has-roles={visibleRoles.length > 0}>
-  {#each visibleRoles as role (role)}
+<div class="role-tools">
+  {#each roles as role (role)}
     <button
       type="button"
-      class={['badge', 'role-' + role, 'role-chip']}
+      class="role-trigger"
       aria-label={'Edit ' + roleNames[role] + ' role for ' + member.name}
-      onclick={edit}>{roleNames[role]}</button
+      aria-haspopup="dialog"
+      onclick={edit}
     >
+      <RoleBadge kind={role} variant="responsive" />
+    </button>
   {/each}
-  {#if visibleRoles.length}
-    <span
-      class="role-dots"
-      role="img"
-      aria-label={'Community titles: ' + visibleRoles.map((role) => roleNames[role]).join(', ')}
-    >
-      {#each visibleRoles as role (role)}
-        <span class={['role-dot', 'dot-' + role]} title={roleNames[role]}></span>
-      {/each}
-    </span>
-  {/if}
   <button
+    bind:this={addButton}
     class="role-add"
     type="button"
     aria-label={'Add or edit community roles for ' + member.name}
-    title="Edit titles"
-    onclick={edit}
-  ><Plus size={15} strokeWidth={2.2} aria-hidden="true" /></button>
+    aria-haspopup="dialog"
+    title="Edit roles"
+    onclick={edit}><Plus size={16} aria-hidden="true" /></button
+  >
 </div>
 
 {#if open}
-  <Dialog label={'Community roles for ' + member.name} art="ginkgo" close={close}>
+  <Dialog label={'Community roles for ' + member.name} art="ginkgo" fallbackFocus={addButton} {close}>
     <h2>{member.name}</h2>
-    <p class="intro">
-      Choose the community titles this account should carry. Multiple titles can be combined.
+    <p class="small">
+      {self
+        ? 'Manage your additional roles.'
+        : 'Select one or more roles, or clear them all for reader access.'}
     </p>
     <div class="choices">
-      {#each options as role (role)}
-        <label class={['choice', 'role-' + role, { selected: draft.includes(role) }]}>
+      {#each roleOptions as role (role)}
+        {@const locked = self && (role === 'admin' || role === 'banned')}
+        <label class={['role-choice', 'role-' + role]}>
+          <RoleBadge kind={role} />
+          {#if locked}<Lock size={14} aria-hidden="true" />{/if}
           <input
             type="checkbox"
-            checked={draft.includes(role)}
-            disabled={
-              busy || (member.id === viewerId && (role === 'admin' || role === 'banned'))
-            }
+            value={role}
+            bind:group={draft}
+            disabled={busy || locked}
             aria-label={roleNames[role]}
-            onchange={(event) => toggle(role, event.currentTarget.checked)}
+            onchange={() => (error = '')}
           />
-          <span class="choice-label">{roleNames[role]}</span>
         </label>
       {/each}
     </div>
-    {#if member.id === viewerId}
-      <p class="guard">Your administrator access cannot be removed or disabled from your own account.</p>
+    {#if self}
+      <p class="small">You can’t remove your own administrator role or ban yourself.</p>
+    {:else if draft.includes('banned')}
+      <p class="small">
+        A ban pauses other roles, membership and API keys. Lifting it restores access.
+      </p>
+    {:else}
+      <p class="small">Memberships are managed separately.</p>
     {/if}
-    <p class="footnote">
-      Free, Originals and Pro memberships are independent. They cannot be assigned or changed here.
-    </p>
-    {#if error}<div class="notice" role="alert">{error}</div>{/if}
-    <div class="actions">
-      <button class="pill primary save" type="button" disabled={busy} onclick={save}
+    <Feedback message={error} tone="error" />
+    <div class="row">
+      <button class="pill primary" type="button" disabled={busy} onclick={save}
         >{busy ? 'Saving…' : 'Save roles'}</button
       >
       <button class="pill" type="button" disabled={busy} onclick={close}>Cancel</button>
@@ -111,214 +109,122 @@
 {/if}
 
 <style>
-  .role-tools,
-  .actions {
+  .role-tools {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
+    flex: none;
     gap: 6px;
   }
-  .role-chip {
-    cursor: pointer;
-    transition:
-      transform 0.18s var(--ease),
-      filter 0.18s var(--ease);
-  }
-  .role-dots {
-    display: none;
-    align-items: center;
-    gap: 5px;
-    flex: none;
-    padding-inline: 2px;
-  }
-  .role-dot {
-    width: 10px;
-    height: 10px;
-    flex: 0 0 10px;
-    border-radius: 50%;
-    box-shadow: 0 0 0 2px #ffffff10;
-  }
-  .dot-admin { background: #81b8ff; }
-  .dot-checker { background: #73e6b1; }
-  .dot-guest { background: #e2b54b; }
-  .dot-banned { background: #ff898d; }
-  .role-chip:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.12);
-  }
   .role-add {
-    display: inline-grid;
+    display: grid;
     place-items: center;
-    width: 0;
-    height: 27px;
-    flex: 0 0 0;
-    overflow: hidden;
-    padding: 0;
-    border: 0;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     color: var(--muted);
-    background: #ffffff08;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transform: scale(0.9);
-    transition:
-      width 0.18s var(--ease),
-      flex-basis 0.18s var(--ease),
-      opacity 0.16s var(--ease),
-      transform 0.16s var(--ease),
-      color 0.16s var(--ease),
-      border-color 0.16s var(--ease),
-      background 0.16s var(--ease);
+    background: #ffffff06;
+    border: 1px solid var(--line);
   }
-  .role-tools.has-roles .role-add {
-    margin-left: -6px;
-  }
-  .role-add:hover {
+  .role-add:is(:hover, :focus-visible) {
     color: var(--aqua);
     border-color: var(--hover);
     background: #ffffff12;
   }
-  .intro {
-    font-size: 14px;
-  }
   .choices {
     display: grid;
-    gap: 9px;
-    margin-block: 3px;
+    gap: 8px;
   }
-  .choice {
-    --role-color: #ffffff;
-    display: grid;
-    grid-template-columns: 19px 1fr;
+  .role-choice {
+    display: flex;
     align-items: center;
-    gap: 11px;
-    min-height: 48px;
-    padding: 11px 14px;
-    border: 1px solid color-mix(in srgb, var(--role-color) 24%, transparent);
-    border-radius: 13px;
-    background: color-mix(in srgb, var(--role-color) 8%, #17181d);
+    gap: 10px;
+    padding: 9px 15px 9px 10px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    color: var(--muted);
     cursor: pointer;
     transition:
-      background 0.18s var(--ease),
-      border-color 0.18s var(--ease),
-      transform 0.18s var(--ease),
-      box-shadow 0.18s var(--ease);
+      background-color var(--quick),
+      border-color var(--quick);
   }
-  .choice.role-admin {
-    --role-color: #81b8ff;
+  .role-choice:has(:checked) {
+    background-color: color-mix(in srgb, var(--role-color) 7%, var(--surface));
+    border-color: color-mix(in srgb, var(--role-color) 38%, transparent);
   }
-  .choice.role-checker {
-    --role-color: #73e6b1;
+  .role-choice:has(:disabled) {
+    cursor: default;
   }
-  .choice.role-guest {
-    --role-color: #e2b54b;
+  .role-choice:not(:has(:disabled)):is(:hover, :focus-within) {
+    border-color: color-mix(in srgb, var(--role-color) 63%, transparent);
   }
-  .choice.role-banned {
-    --role-color: #ff898d;
+  .role-choice :global(.role-badge) {
+    margin-right: auto;
   }
-  .choice:hover {
-    border-color: color-mix(in srgb, var(--role-color) 58%, transparent);
-    background: color-mix(in srgb, var(--role-color) 13%, #17181d);
-  }
-  .choice.selected {
-    border-color: color-mix(in srgb, var(--role-color) 67%, transparent);
-    background: color-mix(in srgb, var(--role-color) 19%, #17181d);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--role-color) 14%, transparent);
-  }
-  .choice input {
+  input {
     appearance: none;
     display: grid;
     place-items: center;
-    position: relative;
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
     margin: 0;
     padding: 0;
-    border: 1.5px solid color-mix(in srgb, var(--role-color) 72%, transparent);
-    border-radius: 5px;
-    background: #0c0d1080;
+    border: 1px solid color-mix(in srgb, var(--role-color) 67%, transparent);
+    border-radius: 6px;
+    background: var(--page);
     box-shadow: none;
-    cursor: pointer;
+    cursor: inherit;
   }
-  .choice input::after {
+  input:checked {
+    background: var(--role-color);
+    border-color: var(--role-color);
+  }
+  input::after {
     content: '';
-    width: 5px;
-    height: 9px;
-    border: solid var(--role-color);
+    width: 4px;
+    height: 8px;
+    border: solid var(--page);
     border-width: 0 2px 2px 0;
     opacity: 0;
     transform: translateY(-1px) rotate(45deg) scale(0.7);
     transition:
-      opacity 0.14s var(--ease),
-      transform 0.14s var(--ease);
+      opacity var(--quick),
+      transform var(--quick);
   }
-  .choice input:checked::after {
+  input:checked::after {
     opacity: 1;
     transform: translateY(-1px) rotate(45deg) scale(1);
   }
-  .choice input:focus-visible {
+  input:focus-visible {
     outline: 2px solid var(--role-color);
     outline-offset: 3px;
   }
-  .choice input:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-  }
-  .choice-label {
-    color: var(--role-color);
-    font-size: 14px;
-    font-weight: 620;
-  }
-  .guard {
-    color: var(--green);
-    font-size: 12px;
-  }
-  .footnote {
-    font-size: 12px;
-  }
-  .actions {
-    gap: 9px;
-    margin-top: 15px;
-  }
-  .actions .pill.primary.save:hover:not(:disabled) {
-    color: #121319;
-    background: #ffffff;
-    border-color: #ffffff;
-    box-shadow: 0 4px 18px #ffffff18;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :global(.person:hover) .role-add,
-    :global(.person:focus-within) .role-add {
-      width: 27px;
-      flex-basis: 27px;
-      border: 1px solid var(--line);
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: scale(1);
+  @media (max-width: 600px), (pointer: coarse) {
+    .role-tools {
+      gap: 5px;
     }
-  }
-  @media (hover: none), (pointer: coarse), (max-width: 680px) {
     .role-add {
-      width: 27px;
-      flex-basis: 27px;
-      border: 1px solid var(--line);
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: scale(1);
+      width: var(--person-size);
+      height: var(--person-size);
+    }
+    .role-trigger,
+    .role-add {
+      position: relative;
+    }
+    .role-trigger::after,
+    .role-add::after {
+      content: '';
+      position: absolute;
+      inset: -2.5px;
+      border-radius: inherit;
     }
   }
-  @media (max-width: 560px) {
-    .role-chip {
-      display: none;
+  @media (forced-colors: active) {
+    input {
+      appearance: auto;
     }
-    .role-dots {
-      display: inline-flex;
-    }
-    .role-tools.has-roles .role-add {
-      margin-left: 0;
+    input::after {
+      content: none;
     }
   }
 </style>

@@ -18,14 +18,12 @@
 <div class="section">
   {#if caps.originals}
     <Feed stories={originals} user={data.viewer} seed={data.seed} ads={false} />
-  {:else if !caps.readOnly}
+  {:else}
     <div class="panel row">
       <h2>Read every Original</h2>
       <a class="pill primary" href="/membership">From €1.99 a month</a>
     </div>
     <Teasers stories={data.stories} />
-  {:else}
-    <p class="restricted-note">Originals are unavailable while this account is restricted.</p>
   {/if}
 </div>
 
@@ -33,9 +31,5 @@
   .panel {
     justify-content: space-between;
     gap: 18px;
-  }
-  .restricted-note {
-    padding: 18px 0;
-    font-size: 13px;
   }
 </style>

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
+  import Feedback from '../ui/Feedback.svelte'
+  import { getPageFeedback } from '../ui/notifications.svelte'
   import Dialog from '../ui/Dialog.svelte'
   import LinkFields from '../ui/LinkFields.svelte'
   import Uploader from '../ui/Uploader.svelte'
@@ -12,19 +14,23 @@
     close
   }: { action: 'report' | 'verify' | 'delete'; story: Story; user: Viewer; close: () => void } =
     $props()
+  const feedback = getPageFeedback()
   const titles = {
     report: 'Report a story',
     verify: 'Fact-check a story',
     delete: 'Delete this story?'
   }
-  let acknowledgement = $state<HTMLHeadingElement>()
+  const confirmations = {
+    report: 'Thank you. We received your anonymous report.',
+    verify: 'Your fact-check is live.',
+    delete: 'Story deleted. You can restore it from your profile.'
+  }
   let text = $state(''),
     sources = $state(['', '', '']),
     files = $state<File[]>([])
   let errors = $state<Issues>({}),
     attempted = $state(false),
     busy = $state(false),
-    done = $state(false),
     limited = $state(false)
   async function submit(event: SubmitEvent) {
     event.preventDefault()
@@ -32,6 +38,7 @@
     busy = true
     attempted = true
     errors = {}
+    const confirmation = confirmations[action]
     const id = story.id
     const result = await send(
       action === 'report'
@@ -48,75 +55,61 @@
       limited = !!result.limited
       return
     }
-    if (action === 'delete') {
-      close()
-      return
-    }
-    done = true
+    close()
     await tick()
-    acknowledgement?.focus()
+    feedback.show(confirmation)
   }
 </script>
 
-<Dialog label={done ? 'Thank you' : titles[action]} art={story.cover} {close}>
-  {#if done}
-    <img src="/foews.svg" alt="Foews" width="38" height="38" />
-    <h2 tabindex="-1" bind:this={acknowledgement}>Thanks, {user.name}.</h2>
-    {#if action === 'report'}<p>
-        We’ve received your anonymous report. Our team will review it soon. Thanks for looking out for
-        the people who read and write here.
-      </p>
-    {:else}<p>
-        Your fact-check is live. Readers can now see the sources you used to verify this story.
-      </p>{/if}
-    <button class="pill primary" onclick={close}>Done</button>
-  {:else}
-    <h2>{titles[action]}</h2>
-    <p>{story.title}</p>
-    <form onsubmit={submit} novalidate class="stack">
-      {#if action === 'report'}
-        <label class="field"
-          ><span>What needs our attention?</span><textarea
-            rows="4"
-            placeholder="Tell us what happened…"
-            bind:value={text}
-            aria-invalid={!!errors.text}
-            oninput={() => {
-              if (!limited) errors = {}
-            }}
-          ></textarea></label
-        >
-        {#if errors.text}<div class="notice" role="alert">
-            {errors.text}
-            {#if limited}<a href={'mailto:' + contact}>{contact}</a>{/if}
-          </div>{/if}
-      {:else if action === 'verify'}
-        <div class="row">
-          <span class="badge">{user.name}</span><span class="small dim">Three independent sources</span>
-        </div>
-        <LinkFields bind:values={sources} required {attempted} />
-        <Uploader bind:files strict used={story.files.reduce((sum, f) => sum + f.size, 0)} />
-      {:else}
-        <p class="small">You can restore this story from your profile.</p>
-      {/if}
-      {#if errors.form || errors.files}<div class="notice" role="alert">
-          {errors.form || errors.files}
-        </div>{/if}
+<Dialog
+  label={titles[action]}
+  art={story.cover}
+  close={() => {
+    if (!busy) close()
+  }}
+>
+  <h2>{titles[action]}</h2>
+  <p>{story.title}</p>
+  <form onsubmit={submit} novalidate class="stack">
+    {#if action === 'report'}
+      <label class="field"
+        ><span>What needs our attention?</span><textarea
+          rows="4"
+          placeholder="Tell us what happened…"
+          bind:value={text}
+          aria-invalid={!!errors.text}
+          oninput={() => {
+            if (!limited) errors = {}
+          }}
+        ></textarea></label
+      >
+      <Feedback message={errors.text}>
+        {#if limited}<a class="inline-link" href={'mailto:' + contact}>{contact}</a>{/if}
+      </Feedback>
+    {:else if action === 'verify'}
       <div class="row">
-        <button
-          class={['pill', action === 'delete' ? 'danger' : 'primary']}
-          type="submit"
-          disabled={busy || limited}
-          >{busy
-            ? 'Working…'
-            : action === 'delete'
-              ? 'Delete story'
-              : action === 'report'
-                ? 'Send anonymously'
-                : 'Confirm fact-check'}</button
-        >
-        <button class="pill" type="button" disabled={busy} onclick={close}>Cancel</button>
+        <span class="badge">{user.name}</span><span class="small dim">Three independent sources</span>
       </div>
-    </form>
-  {/if}
+      <LinkFields bind:values={sources} required {attempted} />
+      <Uploader bind:files strict used={story.files.reduce((sum, f) => sum + f.size, 0)} />
+    {:else}
+      <p class="small">You can restore this story from your profile.</p>
+    {/if}
+    <Feedback message={errors.form || errors.files} />
+    <div class="row">
+      <button
+        class={['pill', action === 'delete' ? 'danger' : 'primary']}
+        type="submit"
+        disabled={busy || limited}
+        >{busy
+          ? 'Working…'
+          : action === 'delete'
+            ? 'Delete story'
+            : action === 'report'
+              ? 'Send anonymously'
+              : 'Confirm fact-check'}</button
+      >
+      <button class="pill" type="button" disabled={busy} onclick={close}>Cancel</button>
+    </div>
+  </form>
 </Dialog>

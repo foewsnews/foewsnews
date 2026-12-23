@@ -5,6 +5,7 @@
   import { artPath, cycle, galleries, type Art } from '../art'
   import { regions } from '../catalog'
   import Chevron from './Chevron.svelte'
+  import RoleBadge from './RoleBadge.svelte'
   import Avatar from './Avatar.svelte'
   let {
     title,
@@ -81,7 +82,7 @@
   <div class="hero-copy">
     {#if avatar}<Avatar art={avatar} size={65} />{/if}
     <h1 class={{ long: title.length > 10 }}>{title}</h1>
-    {#if guest}<span class="badge guest">Guest</span>{/if}
+    {#if guest}<RoleBadge kind="guest" />{/if}
     {#if subtitle}<p>{subtitle}</p>{/if}
   </div>
   <div class="progress" aria-hidden="true">
@@ -112,7 +113,7 @@
     align-items: center;
     min-height: clamp(242px, 22vw, 306px);
     padding: 36px 5% 52px;
-    background: #09090e;
+    background: var(--page);
     border-radius: var(--radius);
     box-shadow: inset 0 0 0 1px #ffffff1f;
   }
@@ -209,7 +210,7 @@
     font-size: clamp(14px, 1.15vw, 17px);
     max-width: 400px;
     letter-spacing: -0.016em;
-    color: #e3e3ed;
+    color: var(--secondary);
     line-height: 1.46;
   }
   .slide-controls,
@@ -235,7 +236,7 @@
     width: 34px;
     height: 32px;
     border-radius: 24px;
-    color: #fafafc;
+    color: var(--text);
   }
   .slide-controls button:hover {
     background: #ffffff24;
@@ -249,7 +250,9 @@
     height: 3px;
     border-radius: 6px;
     background: #ffffff55;
-    transition: all 0.42s var(--ease);
+    transition:
+      width var(--emphasis),
+      background-color var(--quick);
   }
   .progress .current {
     width: 31px;

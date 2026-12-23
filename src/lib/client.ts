@@ -2,6 +2,23 @@ import { invalidate } from '$app/navigation'
 import type { Command } from './validate'
 import type { Outcome } from './domain'
 
+function isOutcome(value: unknown, command: Command): value is Outcome {
+  if (!value || typeof value !== 'object' || !('ok' in value)) return false
+  if (value.ok === false) {
+    if (!('errors' in value) || !value.errors || typeof value.errors !== 'object') return false
+    const messages = Object.values(value.errors)
+    return messages.length > 0 && messages.every((item) => typeof item === 'string')
+  }
+  if (value.ok !== true) return false
+  if (command.kind === 'publish')
+    return (
+      'id' in value && typeof value.id === 'number' && Number.isSafeInteger(value.id) && value.id > 0
+    )
+  if (command.kind === 'key' && command.operation === 'reveal')
+    return 'key' in value && typeof value.key === 'string' && value.key.length > 0
+  return true
+}
+
 export async function send(
   command: Command,
   uploads: File[] = [],
@@ -15,13 +32,13 @@ export async function send(
   try {
     const response = await fetch('/api/actions', { method: 'POST', body: data })
     if (response.status === 413)
-      return { ok: false, errors: { files: 'Keep attachments within 10 MB.' } }
-    if (!response.headers.get('content-type')?.includes('application/json'))
-      return {
-        ok: false,
-        errors: { form: 'Foews couldn’t process this request. Reload the page and try again.' }
-      }
-    result = await response.json()
+      return { ok: false, errors: { files: 'That upload is too large. Try a smaller file.' } }
+    const body: unknown = response.headers.get('content-type')?.includes('application/json')
+      ? await response.json().catch(() => null)
+      : null
+    if (!isOutcome(body, command) || (!response.ok && body.ok))
+      return { ok: false, errors: { form: 'We couldn’t complete that request. Please try again.' } }
+    result = body
   } catch {
     return { ok: false, errors: { form: 'Couldn’t reach Foews. Check your connection and try again.' } }
   }

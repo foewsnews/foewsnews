@@ -50,7 +50,7 @@
     {/each}
     <span class="divider"></span>
     {#each menu as [url, name, Icon] (url)}
-      {#if (url !== '/create' || !caps.readOnly) && (url !== '/membership' || !caps.readOnly)}
+      {#if !caps.readOnly || url === '/writers' || url === '/settings'}
         <a
           href={url}
           aria-current={path.startsWith(url) ? 'page' : undefined}
@@ -107,12 +107,12 @@
     flex: none;
     border: 1px solid transparent;
     border-radius: 15px;
-    color: #b9bbc9;
+    color: var(--subtle);
   }
   a img {
     object-fit: contain;
     opacity: 0.72;
-    transition: opacity 0.2s;
+    transition: opacity var(--quick);
   }
   .mark {
     border-radius: 50%;

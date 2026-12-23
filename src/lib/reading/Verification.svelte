@@ -155,18 +155,22 @@
     font-family: var(--mono);
     font-size: 16px;
     flex: none;
-    transition: all 0.23s;
+    transition:
+      background-color var(--quick),
+      color var(--quick),
+      border-color var(--quick),
+      transform var(--motion);
   }
   .verified {
-    color: #d5d9de;
+    color: var(--secondary);
     background: #ffffff08;
-    border-color: #ffffff30;
+    border-color: var(--hover);
   }
   button:is(:hover, :focus-visible) .verified,
   .button[aria-expanded='true'] .verified {
     color: var(--green);
-    background: #7dffc617;
-    border-color: #7dffc645;
+    background: color-mix(in srgb, var(--green) 9%, transparent);
+    border-color: color-mix(in srgb, var(--green) 27%, transparent);
     transform: scale(1.05);
   }
   .tip {
@@ -178,7 +182,7 @@
     border-radius: 17px;
     border: 1px solid var(--hover);
     padding: 10px 13px;
-    background: #1f2027;
+    background: var(--panel);
     box-shadow: 0 12px 42px #0008;
     overflow: auto;
     max-height: min(350px, 43vh);
@@ -198,7 +202,7 @@
     min-height: 36px;
     font-size: 13px;
     text-align: left;
-    color: #c6c8d2;
+    color: var(--subtle);
     max-width: 100%;
   }
   .summary:hover {

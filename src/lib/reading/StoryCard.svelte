@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { getPageFeedback } from '../ui/notifications.svelte'
   import { actionsFor, type Story, type Viewer } from '../domain'
   import { send } from '../client'
   import Photo from '../ui/Photo.svelte'
+  import RoleBadge from '../ui/RoleBadge.svelte'
   import Avatar from '../ui/Avatar.svelte'
   import Chevron from '../ui/Chevron.svelte'
   import Heart from './Heart.svelte'
@@ -24,8 +26,8 @@
   } = $props()
   const allowed = $derived(actionsFor(user, story))
   const hasActions = $derived(allowed.delete || allowed.report || allowed.verify)
-  let busy = $state(false),
-    message = $state('')
+  const feedback = getPageFeedback()
+  let busy = $state(false)
   let gesture: { id: number; x: number; y: number } | null = null
   let skipClick = false
   function start(e: PointerEvent) {
@@ -55,7 +57,8 @@
   async function restore() {
     busy = true
     const result = await send({ kind: 'restore', id: story.id })
-    if (!result.ok) message = result.errors.form
+    if (result.ok) feedback.show('Story restored.')
+    else feedback.show(result.errors.form, 'error')
     busy = false
   }
 </script>
@@ -88,7 +91,7 @@
         {:else}
           <a class="by" href={'/writers/' + story.writer.id}
             ><Avatar art={story.writer.avatar} size={24} /><span>{story.writer.name}</span
-            >{#if story.writer.guest}<span class="badge guest">Guest</span>{/if}</a
+            >{#if story.writer.guest}<RoleBadge kind="guest" />{/if}</a
           >
           <div class="buttons">
             <Heart {story} enabled={allowed.like} />
@@ -96,7 +99,6 @@
           </div>
         {/if}
       </footer>
-      {#if message}<span class="notice" role="alert">{message}</span>{/if}
     </div>
     {#if hasActions}
       <button
@@ -136,7 +138,7 @@
     position: relative;
     min-width: 0;
     padding-right: 0;
-    transition: padding 0.32s var(--ease);
+    transition: padding-right var(--motion);
   }
   .open {
     padding-right: 69px;
@@ -150,18 +152,18 @@
     border: 1px solid var(--line);
     background: var(--surface);
     transition:
-      background 0.22s,
-      border-color 0.22s,
-      box-shadow 0.3s;
+      background-color var(--quick),
+      border-color var(--quick),
+      box-shadow var(--motion);
     touch-action: pan-y pinch-zoom;
   }
   .story:has(.buttons :global(button[aria-expanded='true'])) {
     z-index: 5;
   }
   .story:hover {
-    border-color: #ffffff30;
+    border-color: var(--hover);
     box-shadow: 0 12px 38px #0002;
-    background: #191a20;
+    background: var(--panel);
     --zoom: 1.04;
   }
   .cover {
@@ -188,7 +190,7 @@
   }
   .meta span + span:before {
     content: '·';
-    color: #81848f;
+    color: var(--quiet);
     margin-right: 12px;
   }
   .topic {
@@ -214,7 +216,7 @@
     -webkit-box-orient: vertical;
     line-height: 1.56;
     font-size: 14px;
-    color: #b1b2c0;
+    color: var(--muted);
   }
   .story:is(:hover, :focus-within) p {
     -webkit-line-clamp: unset;
@@ -237,7 +239,7 @@
     position: relative;
     font-size: 13px;
     font-weight: 510;
-    color: #dedfe8;
+    color: var(--secondary);
   }
   .by {
     min-width: 0;
@@ -270,7 +272,7 @@
     opacity: 1;
     background: #ffffff09;
     color: var(--aqua);
-    border-color: #ffffff17;
+    border-color: var(--line);
   }
   .open:has(.operations button:nth-child(3)) .story {
     min-height: 140px;
@@ -286,7 +288,7 @@
     gap: 6px;
     border-radius: 30px;
     background: var(--surface);
-    animation: reveal 0.26s var(--ease);
+    animation: reveal var(--motion);
   }
   @keyframes reveal {
     from {

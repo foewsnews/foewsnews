@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { artwork } from './art'
 import { codes } from './codes'
-import { products, roster, type Issues } from './domain'
+import { products, roleOptions, roster, type Issues } from './domain'
 import { topics } from './catalog'
 
 export const passwordRules = [
@@ -146,8 +146,8 @@ export const commandSchema = z.discriminatedUnion('kind', [
     kind: z.literal('roles'),
     id: z.string().min(1).max(128),
     roles: z
-      .array(z.enum(['admin', 'checker', 'guest', 'banned']))
-      .max(4)
+      .array(z.enum(roleOptions))
+      .max(roleOptions.length)
       .refine((roles) => new Set(roles).size === roles.length, 'Choose each role only once.')
   }),
   z.object({

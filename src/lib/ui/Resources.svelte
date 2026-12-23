@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Feedback from './Feedback.svelte'
   import Download from '@lucide/svelte/icons/download'
   import Link from '@lucide/svelte/icons/link-2'
   import { download } from '../client'
@@ -25,7 +26,7 @@
     {#each files as file (file.id)}
       <button onclick={() => get(file)}><Download size={16} /><span>{file.name}</span></button>
     {/each}
-    {#if failed}<div class="notice" role="alert">{failed}</div>{/if}
+    <Feedback message={failed} />
   </div>
 {/if}
 

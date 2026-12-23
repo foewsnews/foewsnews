@@ -71,7 +71,11 @@
 {#if filter}<div class="breadcrumb">
     <a href={base} data-sveltekit-noscroll>{title}</a><span>•</span>{filter.name}
   </div>{/if}
-{#if accessible.length || !writer || !pool.length}<Feed {stories} user={data.viewer} {seed} />{/if}
+{#if accessible.length || !writer || !pool.length || readOnly}<Feed
+    {stories}
+    user={data.viewer}
+    {seed}
+  />{/if}
 {#if writer && !canRead && !readOnly && pool.length > accessible.length}
   <a class="locked panel" href="/membership"
     ><Lock size={19} />Read {writer.name}’s Originals with a membership</a
@@ -87,7 +91,7 @@
         src={'/maps/' + id + (id === 'global' ? '.svg' : '.png')}
       />{regions[id]}</a
     >{/each}
-  <a href="/originals" class="pill">Foews Originals</a>
+  {#if !readOnly}<a href="/originals" class="pill">Foews Originals</a>{/if}
 </nav>
 
 <style>
@@ -122,7 +126,7 @@
     border: 1px solid #ffffff20;
     border-radius: inherit;
     background: linear-gradient(0deg, #07070aeb 0%, #08080ba3 30%, transparent 77%);
-    transition: border-color 0.2s;
+    transition: border-color var(--quick);
   }
   .tiles span {
     z-index: 1;

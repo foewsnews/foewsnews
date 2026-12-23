@@ -36,7 +36,7 @@
     height: 100%;
     width: 100%;
     object-fit: cover;
-    transition: transform 0.6s var(--ease);
+    transition: transform var(--photo-motion);
     transform: scale(var(--zoom, 1));
   }
 </style>

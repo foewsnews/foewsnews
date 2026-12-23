@@ -24,7 +24,7 @@
 
 <style>
   svg {
-    transition: transform 0.23s var(--ease);
+    transition: transform var(--motion);
     flex: none;
   }
 </style>

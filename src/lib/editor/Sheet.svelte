@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Feedback from '../ui/Feedback.svelte'
   import { tick } from 'svelte'
   let {
     value = $bindable(),
@@ -13,6 +14,7 @@
     style: 'title' | 'summary' | 'body'
     problem?: string
   } = $props()
+  const uid = $props.id()
   let area: HTMLTextAreaElement
   function autosize() {
     if (!area) return
@@ -44,9 +46,10 @@
     aria-label={label}
     {placeholder}
     aria-invalid={!!problem}
+    aria-describedby={problem ? uid : undefined}
     spellcheck="true"
   ></textarea>
-  {#if problem}<span class="error">{problem}</span>{/if}
+  <Feedback id={uid} message={problem} />
 </div>
 
 <style>
@@ -74,7 +77,7 @@
     font-size: clamp(18px, 2.1vw, 22px);
     line-height: 1.55;
     letter-spacing: -0.019em;
-    color: #d9dae4;
+    color: var(--secondary);
   }
   textarea.body {
     min-height: 220px;
@@ -84,10 +87,7 @@
     background: #ffffff03;
   }
   textarea::placeholder {
-    color: #9395a3;
-  }
-  .error {
-    margin: 4px 8px;
+    color: var(--quiet);
   }
   @media (max-width: 600px) {
     textarea.body {

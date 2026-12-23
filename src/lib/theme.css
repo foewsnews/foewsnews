@@ -20,14 +20,24 @@
   --muted: #a9aab6;
   --quiet: #9496a4;
   --text: #f6f6f9;
+  --secondary: #dddee8;
+  --subtle: #c3c5d0;
+  --ink: #121319;
+  --blush: #ffb6d6;
   --rose: #ff9bc4;
+  --blue: #81b8ff;
   --aqua: #83e5ed;
   --green: #73e6b1;
   --mustard: #e2b54b;
   --red: #ff898d;
+  --person-size: 39px;
   --radius: 24px;
   --mono: 'Plex', monospace;
   --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --quick: 180ms var(--ease);
+  --motion: 240ms var(--ease);
+  --emphasis: 400ms var(--ease);
+  --photo-motion: 600ms var(--ease);
   --fallback: linear-gradient(128deg, #087dff, #6123cb 57%, #d500a9);
   --rail: 75px;
   --gap: clamp(20px, 3vw, 48px);
@@ -51,11 +61,14 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-wrap: anywhere;
 }
+html {
+  scroll-padding-block: 16px;
+}
 body:has(dialog[open]) {
   overflow: hidden;
 }
 ::selection {
-  background: #ff99c94f;
+  background: color-mix(in srgb, var(--rose) 31%, transparent);
   color: white;
 }
 a {
@@ -81,9 +94,9 @@ textarea {
   background: #090a0f94;
   caret-color: var(--rose);
   transition:
-    box-shadow 0.25s,
-    border-color 0.25s,
-    background 0.25s;
+    box-shadow var(--quick),
+    border-color var(--quick),
+    background-color var(--quick);
 }
 textarea {
   resize: vertical;
@@ -100,13 +113,12 @@ textarea:hover {
 input:focus,
 textarea:focus {
   outline: none;
-  border-color: #94dae297;
+  border-color: color-mix(in srgb, var(--aqua) 60%, transparent);
   box-shadow: 0 0 0 3px #83e5ed12;
-  background: #0d0e13;
+  background: var(--page);
 }
 input[aria-invalid='true'],
 textarea[aria-invalid='true'],
-button[aria-invalid='true'],
 .invalid {
   border-color: var(--red) !important;
   box-shadow: 0 0 0 2px #ff626617 !important;
@@ -123,12 +135,12 @@ summary {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background 0.22s,
-    color 0.2s,
-    border-color 0.23s,
-    transform 0.28s var(--ease),
-    box-shadow 0.28s,
-    opacity 0.2s;
+    background-color var(--quick),
+    color var(--quick),
+    border-color var(--quick),
+    transform var(--motion),
+    box-shadow var(--motion),
+    opacity var(--quick);
 }
 button:active:not(:disabled),
 .pill:active,
@@ -229,41 +241,44 @@ fieldset {
   border-radius: 20px;
   line-height: 1.4;
   padding: 5px 10px;
-  color: #dcdeea;
+  color: var(--secondary);
   background: #ffffff09;
   font-size: 11px;
   border: 1px solid var(--line);
 }
 .role-admin {
-  color: #b7d7ff;
-  background: #71acff16;
-  border-color: #81b8ff38;
+  --role-color: var(--blue);
 }
 .role-checker {
-  color: #a9efce;
-  background: #73e6b116;
-  border-color: #73e6b13b;
+  --role-color: var(--green);
 }
-.role-guest,
-.guest {
-  color: #f0d48e;
-  background: #e2b54b18;
-  border-color: #e2b54b45;
+.role-guest {
+  --role-color: var(--mustard);
 }
 .role-banned {
-  color: #ffb0b5;
-  background: #ff747b18;
-  border-color: #ff747b40;
+  --role-color: var(--red);
+}
+.role-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 100px;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .role-trigger:is(:hover, :focus-visible) {
+    transform: translateY(-1px);
+  }
 }
 .tier-free {
-  color: #c3c5d0;
+  color: var(--subtle);
   background: #ffffff09;
   border-color: #ffffff20;
 }
 .tier-originals {
-  color: #f2c5da;
-  background: #ef9fc015;
-  border-color: #ef9fc034;
+  color: var(--blush);
+  background: color-mix(in srgb, var(--rose) 8%, transparent);
+  border-color: color-mix(in srgb, var(--rose) 21%, transparent);
 }
 .tier-pro {
   color: #f2dfb6;
@@ -276,27 +291,9 @@ fieldset {
 .dim {
   color: var(--muted);
 }
-.warn {
-  color: var(--mustard);
-}
 .good {
   color: var(--green);
 }
-.error,
-.notice {
-  display: block;
-  font-size: 13px;
-  color: var(--red);
-  line-height: 1.5;
-}
-.notice {
-  background: #eb526315;
-  border: 1px solid #fe677440;
-  border-radius: 15px;
-  padding: 12px 15px;
-}
-.notice a,
-.copy a,
 .inline-link {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -383,8 +380,8 @@ fieldset {
   box-shadow: 0 5px 20px #0001;
 }
 .pill.primary {
-  color: #121319;
-  background: #f6f6fa;
+  color: var(--ink);
+  background: var(--text);
   font-weight: 620;
   box-shadow:
     0 2px 6px #0001,
@@ -397,12 +394,12 @@ fieldset {
 }
 .danger {
   color: var(--red);
-  border-color: #ff65732f;
-  background: #ff657315;
+  border-color: color-mix(in srgb, var(--red) 19%, transparent);
+  background: color-mix(in srgb, var(--red) 8%, transparent);
 }
 .danger:hover:not(:disabled) {
-  background: #ff657323;
-  border-color: #ff65735e;
+  background: color-mix(in srgb, var(--red) 14%, transparent);
+  border-color: color-mix(in srgb, var(--red) 37%, transparent);
 }
 .grow {
   flex: 1;
@@ -440,6 +437,9 @@ fieldset {
   .section {
     margin-block: 26px 15px;
   }
+  html {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
   body {
     font-size: 14px;
   }
@@ -452,6 +452,8 @@ fieldset {
   *,
   *:before,
   *:after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

@@ -44,12 +44,12 @@
     border-radius: 50%;
     box-shadow: 0 2px 6px #0004;
     transition:
-      transform 0.28s var(--ease),
-      background 0.25s;
+      transform var(--motion),
+      background-color var(--quick);
   }
   button[aria-checked='true'] span {
     transform: translateX(20px);
-    background: #121216;
+    background: var(--ink);
   }
   button:hover {
     box-shadow: 0 0 0 4px #ffffff0b;

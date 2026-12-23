@@ -1,6 +1,7 @@
 <script lang="ts">
+  import Feedback from '../ui/Feedback.svelte'
+  import { createFeedback } from '../ui/notifications.svelte'
   import { onDestroy } from 'svelte'
-  import { fade } from 'svelte/transition'
   import Copy from '@lucide/svelte/icons/copy'
   import Eye from '@lucide/svelte/icons/eye'
   import EyeOff from '@lucide/svelte/icons/eye-off'
@@ -11,10 +12,8 @@
   let secrets = $state<Partial<Record<Product, string>>>({})
   let ask = $state<{ product: Product; operation: 'rotate' | 'revoke' } | null>(null)
   let busy = $state(false)
-  type Feedback = { text: string; tone: 'success' | 'error' }
-  let feedback = $state<Partial<Record<Product, Feedback>>>({})
+  const feedback = { quotidiano: createFeedback(), giornalista: createFeedback() }
   const timers = new Map<Product, ReturnType<typeof setTimeout>>()
-  const feedbackTimers = new Map<Product, ReturnType<typeof setTimeout>>()
   function hide(product: Product) {
     const timer = timers.get(product)
     if (timer) clearTimeout(timer)
@@ -24,36 +23,15 @@
   function hideAll() {
     products.forEach(hide)
   }
-  function clearFeedback(product: Product) {
-    const timer = feedbackTimers.get(product)
-    if (timer) clearTimeout(timer)
-    feedbackTimers.delete(product)
-    delete feedback[product]
-  }
-  function notify(product: Product, text: string, tone: Feedback['tone'] = 'success') {
-    clearFeedback(product)
-    feedback[product] = { text, tone }
-    feedbackTimers.set(
-      product,
-      setTimeout(() => {
-        delete feedback[product]
-        feedbackTimers.delete(product)
-      }, 3600)
-    )
-  }
-  onDestroy(() => {
-    hideAll()
-    for (const timer of feedbackTimers.values()) clearTimeout(timer)
-    feedbackTimers.clear()
-  })
+  onDestroy(hideAll)
   async function key(product: Product, operation: 'reveal' | 'rotate' | 'revoke') {
     if (busy) return
-    clearFeedback(product)
+    feedback[product].clear()
     busy = true
     hide(product)
     const hadKey = user.keys[product]
     const outcome = await send({ kind: 'key', product, operation })
-    if (!outcome.ok) notify(product, outcome.errors.form, 'error')
+    if (!outcome.ok) feedback[product].show(outcome.errors.form, 'error')
     else if (operation === 'reveal') {
       secrets[product] = outcome.key
       timers.set(
@@ -64,12 +42,9 @@
         }, 30000)
       )
     } else if (operation === 'rotate') {
-      notify(
-        product,
-        hadKey ? 'Fresh key ready. The previous one is retired.' : 'You’re all set. Your key is ready.'
-      )
+      feedback[product].show(hadKey ? 'New key ready. The old one is retired.' : 'Your key is ready.')
     } else {
-      notify(product, 'Key retired. Access is closed.')
+      feedback[product].show('Key revoked.')
     }
     busy = false
     ask = null
@@ -79,9 +54,9 @@
     if (!value) return
     try {
       await navigator.clipboard.writeText(value)
-      notify(product, 'Copied. Keep it somewhere safe.')
+      feedback[product].show('Key copied. Keep it somewhere safe.')
     } catch {
-      notify(product, 'Select the key and copy it manually.', 'error')
+      feedback[product].show('Select the key and copy it manually.', 'error')
     }
   }
 </script>
@@ -94,14 +69,7 @@
     <div class="key stack tight">
       <div class="key-heading">
         <h3 class="mono">{product}</h3>
-        {#if feedback[product]}
-          <span
-            class={['feedback', 'small', feedback[product].tone]}
-            role={feedback[product].tone === 'error' ? 'alert' : 'status'}
-            aria-live="polite"
-            transition:fade={{ duration: 240 }}>{feedback[product].text}</span
-          >
-        {/if}
+        <Feedback message={feedback[product].message} tone="success" />
       </div>
       {#if user.keys[product]}
         <div class="between">
@@ -148,13 +116,21 @@
   {/each}
 </section>
 {#if ask}
-  <Dialog label="Change API key" art="transistor" close={() => (ask = null)}>
+  <Dialog
+    label="Change API key"
+    art="transistor"
+    close={() => {
+      if (!busy) ask = null
+    }}
+  >
     <h2>{ask.operation === 'rotate' ? 'Replace' : 'Revoke'} the {ask.product} key?</h2>
     <p>Anything using the old key will stop working immediately.</p>
     <div class="row">
-      <button class="pill primary" disabled={busy} onclick={() => ask && key(ask.product, ask.operation)}
-        >Confirm</button
-      ><button class="pill" onclick={() => (ask = null)}>Cancel</button>
+      <button
+        class="pill primary"
+        disabled={busy}
+        onclick={() => ask && key(ask.product, ask.operation)}>Confirm</button
+      ><button class="pill" disabled={busy} onclick={() => (ask = null)}>Cancel</button>
     </div>
   </Dialog>
 {/if}
@@ -170,16 +146,6 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px 14px;
-  }
-  .feedback {
-    display: inline-block;
-    max-width: 100%;
-  }
-  .feedback.success {
-    color: var(--green);
-  }
-  .feedback.error {
-    color: var(--rose);
   }
   code {
     color: var(--aqua);

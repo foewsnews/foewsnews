@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Feedback from '../ui/Feedback.svelte'
   import { tick } from 'svelte'
   import Chevron from '../ui/Chevron.svelte'
   import Photo from '../ui/Photo.svelte'
@@ -80,6 +81,7 @@
     type="button"
     class={['choice', { pattern: current.art, invalid: problem }]}
     bind:this={trigger}
+    aria-describedby={problem ? uid + '-error' : undefined}
     aria-expanded={open}
     aria-controls={open ? uid : undefined}
     aria-label={label + ', ' + current.name}
@@ -108,7 +110,7 @@
       {/each}
     </div>
   {/if}
-  {#if problem}<span class="error">{problem}</span>{/if}
+  <Feedback id={uid + '-error'} message={problem} />
 </div>
 
 <style>
@@ -175,12 +177,12 @@
     gap: 5px;
     border: 1px solid var(--hover);
     border-radius: 22px;
-    background: #1a1b21;
+    background: var(--panel);
     box-shadow: 0 12px 48px #000a;
     max-height: min(350px, 49dvh);
     overscroll-behavior: contain;
     overflow: auto;
-    animation: open 0.24s var(--ease);
+    animation: open var(--motion);
   }
   .options .choice {
     min-height: 40px;
@@ -188,7 +190,7 @@
     font-size: 13px;
   }
   .options button[aria-pressed='true'] {
-    border-color: #76dfde87;
+    border-color: color-mix(in srgb, var(--aqua) 54%, transparent);
   }
   @keyframes open {
     from {

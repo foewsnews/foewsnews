@@ -7,12 +7,27 @@
     label,
     art = 'ginkgo',
     close,
+    fallbackFocus,
     children
-  }: { label: string; art?: Art; close: () => void; children: Snippet } = $props()
+  }: {
+    label: string
+    art?: Art
+    close: () => void
+    fallbackFocus?: HTMLElement
+    children: Snippet
+  } = $props()
   let dialog: HTMLDialogElement
   onMount(() => {
+    const trigger = document.activeElement
     dialog.showModal()
-    return () => dialog.close()
+    return () => {
+      dialog.close()
+      const target =
+        trigger instanceof HTMLElement && trigger.isConnected && trigger !== document.body
+          ? trigger
+          : fallbackFocus
+      target?.focus({ preventScroll: true })
+    }
   })
 </script>
 
@@ -48,7 +63,7 @@
     overscroll-behavior: contain;
   }
   dialog[open] {
-    animation: enter 0.22s var(--ease);
+    animation: enter var(--motion);
   }
   dialog::backdrop {
     background: #050508bf;

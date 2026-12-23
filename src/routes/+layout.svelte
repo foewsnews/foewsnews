@@ -3,12 +3,15 @@
   import { afterNavigate } from '$app/navigation'
   import { page } from '$app/state'
   import { access } from '$lib/domain'
+  import Feedback from '$lib/ui/Feedback.svelte'
+  import { createFeedback, setPageFeedback } from '$lib/ui/notifications.svelte'
   import Avatar from '$lib/ui/Avatar.svelte'
   import Contact from '$lib/ui/Contact.svelte'
   import Rail from '$lib/ui/Rail.svelte'
   import Sparkles from '@lucide/svelte/icons/sparkles'
   import type { LayoutProps } from './$types'
   let { data, children }: LayoutProps = $props()
+  const feedback = setPageFeedback(createFeedback())
   let showContact = $state(false)
   const user = $derived(data.viewer)
   const caps = $derived(access(user))
@@ -44,6 +47,7 @@
     <main id="content">{@render children()}</main>
   </div>
 </div>
+<Feedback message={feedback.message} floating />
 {#if showContact}<Contact close={() => (showContact = false)} />{/if}
 
 <style>
@@ -110,16 +114,16 @@
     gap: 19px;
   }
   .membership {
-    background: #fb96c10c;
-    color: #ffb6d6;
-    border-color: #ffa5d233;
+    background: color-mix(in srgb, var(--rose) 5%, transparent);
+    color: var(--blush);
+    border-color: color-mix(in srgb, var(--rose) 20%, transparent);
     font-size: 13px;
     min-height: 36px;
     padding: 8px 15px;
   }
   .membership:hover {
-    background: #ff9ec91f;
-    border-color: #ff9ec94d;
+    background: color-mix(in srgb, var(--rose) 12%, transparent);
+    border-color: color-mix(in srgb, var(--rose) 30%, transparent);
   }
   .account {
     border-radius: 100%;
