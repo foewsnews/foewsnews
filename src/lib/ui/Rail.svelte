@@ -50,12 +50,21 @@
     <span class="divider"></span>
     {#each menu as [url, name, Icon] (url)}
       {#if url !== '/create' || !access(viewer).readOnly}
-        <a
-          href={url}
-          aria-current={path.startsWith(url) ? 'page' : undefined}
-          title={name}
-          aria-label={name}><Icon size={20} /></a
-        >
+        {#if url === '/membership' && access(viewer).readOnly}
+          <span
+            class="disabled"
+            aria-disabled="true"
+            aria-label="Membership unavailable while account is banned"
+            title="Membership unavailable while account is banned"><Icon size={20} /></span
+          >
+        {:else}
+          <a
+            href={url}
+            aria-current={path.startsWith(url) ? 'page' : undefined}
+            title={name}
+            aria-label={name}><Icon size={20} /></a
+          >
+        {/if}
       {/if}
     {/each}
     <a
@@ -98,7 +107,8 @@
     padding: 5px 0;
   }
   a,
-  .mark {
+  .mark,
+  .disabled {
     width: 44px;
     height: 44px;
     display: grid;
@@ -112,6 +122,15 @@
     object-fit: contain;
     opacity: 0.72;
     transition: opacity 0.2s;
+  }
+  .disabled {
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: #777987;
+    opacity: 0.38;
+    cursor: not-allowed;
+    filter: grayscale(1);
   }
   .mark {
     border-radius: 50%;

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { access } from '$lib/domain'
+  import { roleNames } from '$lib/domain'
   import { send } from '$lib/client'
   import Switch from '$lib/ui/Switch.svelte'
   import Avatar from '$lib/ui/Avatar.svelte'
@@ -8,7 +8,6 @@
   import type { PageProps } from './$types'
   let { data }: PageProps = $props()
   const user = $derived(data.viewer)
-  const readOnly = $derived(access(user).readOnly)
   let busy = $state(false),
     message = $state(''),
     open = $state(false)
@@ -47,7 +46,7 @@
         label="Article excerpts"
         checked={user.excerpts}
         change={(excerpts) => save({ excerpts })}
-        disabled={readOnly || busy}
+        disabled={busy}
       />
     </div>
     <hr />
@@ -60,7 +59,7 @@
         label="Compact capsules"
         checked={user.compact}
         change={(compact) => save({ compact })}
-        disabled={readOnly || busy}
+        disabled={busy}
       />
     </div>
   </div>
@@ -79,9 +78,30 @@
           disabled={busy}
           aria-pressed={profile.id === user.id}
           onclick={() => switchTo(profile.id)}
-          ><span>{profile.name}</span><span class="row small dim"
-            >{profile.label}{#if profile.id === user.id}<Check size={16} />{/if}</span
-          ></button
+          ><span>{profile.name}</span><span class="row small dim">
+            <span
+              class="role-dots"
+              role="img"
+              aria-label={profile.roles === null
+                ? 'Account role details are private'
+                : profile.roles.includes('banned')
+                  ? 'Banned'
+                  : profile.roles.length
+                    ? profile.roles.map((role) => roleNames[role]).join(', ')
+                    : 'Reader'}
+            >
+              {#if profile.roles === null || profile.roles.length === 0}
+                <span class={['role-dot', profile.roles === null ? 'dot-private' : 'dot-reader']}></span>
+              {:else if profile.roles.includes('banned')}
+                <span class="role-dot dot-banned" title="Banned"></span>
+              {:else}
+                {#each profile.roles as role (role)}
+                  <span class={['role-dot', 'dot-' + role]} title={roleNames[role]}></span>
+                {/each}
+              {/if}
+            </span>
+            {#if profile.id === user.id}<Check size={16} />{/if}
+          </span></button
         >
       {/each}
     {/if}
@@ -95,6 +115,25 @@
     text-align: left;
     border-top: 1px solid var(--line);
   }
+  .role-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 13px;
+  }
+  .role-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #ffffff0b;
+  }
+  .dot-admin { background: #81b8ff; }
+  .dot-checker { background: #73e6b1; }
+  .dot-guest { background: #e2b54b; }
+  .dot-banned { background: #ff898d; }
+  .dot-reader,
+  .dot-private { background: #9295a3; }
   button:hover,
   .person[aria-pressed='true'],
   a:hover {

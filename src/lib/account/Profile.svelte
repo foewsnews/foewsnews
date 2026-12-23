@@ -121,21 +121,35 @@
     </div>
     <div class="details">
       <div class="row">
-        {#each user.roles as role (role)}
-          {#if role === 'banned'}<button class="badge role-banned" onclick={() => (restricted = true)}
-              >Banned</button
-            >
-          {:else}<span class={['badge', 'role-' + role]}>{roleNames[role]}</span>{/if}
-        {/each}
-        <a href="/membership" class={['badge', 'tier-' + user.tier]}
-          >{user.tier === 'pro' ? 'Pro' : user.tier === 'originals' ? 'Originals' : 'Free'}</a
-        >
+        {#if readOnly}
+          <button class="badge role-banned" type="button" onclick={() => (restricted = true)}
+            >Banned</button
+          >
+        {:else}
+          {#each user.roles as role (role)}
+            <span class={['badge', 'role-' + role]}>{roleNames[role]}</span>
+          {/each}
+          <a href="/membership" class={['badge', 'tier-' + user.tier]}
+            >{user.tier === 'pro' ? 'Pro' : user.tier === 'originals' ? 'Originals' : 'Free'}</a
+          >
+        {/if}
         <span class="good small" role="status">{message}</span>
       </div>
       <form
         onsubmit={(e) => {
           e.preventDefault()
           save()
+        }}
+        onkeydown={(event) => {
+          if (
+            editing &&
+            event.target instanceof HTMLInputElement &&
+            event.key === 'Enter' &&
+            !event.isComposing
+          ) {
+            event.preventDefault()
+            save()
+          }
         }}
         novalidate
       >
@@ -216,14 +230,7 @@
           </div>
         {/if}
         {#if editing}
-          <div class="row save">
-            <button type="submit" class="pill primary" disabled={busy || rotating}>Save</button><button
-              type="button"
-              class="pill"
-              onclick={cancel}
-              disabled={busy || rotating}>Cancel</button
-            >
-          </div>
+          <span class="edit-hint small" aria-live="polite">Press Enter to save</span>
         {/if}
         {#if errors.form}<div class="notice" role="alert">{errors.form}</div>{/if}
       </form>
@@ -236,8 +243,10 @@
     <h2>Read-only access</h2>
     <p>
       The Foews team restricted this account for breaking our community guidelines. You can still read
-      stories.
+      public stories, and your display preferences remain editable in Settings. Membership and API
+      access stay paused.
     </p>
+    <p>If the restriction is lifted, the account’s saved plan and API keys can be restored.</p>
     <p>
       Think we made a mistake? Send your appeal to <a class="inline-link" href={'mailto:' + contact}
         >{contact}</a
@@ -386,8 +395,9 @@
     gap: 8px;
     width: 100%;
   }
-  .save {
-    margin-top: 9px;
+  .edit-hint {
+    margin-top: 6px;
+    color: var(--muted);
   }
   input {
     padding: 4px 0;

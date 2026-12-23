@@ -15,6 +15,7 @@ import {
   type Attachment
 } from '../domain'
 import { rolesFor } from './roles'
+import { suspendMembership, type SuspendedMembership } from './membership'
 
 const derive = promisify(scrypt)
 export async function encodePassword(value: string, salt = randomBytes(16).toString('hex')) {
@@ -38,6 +39,7 @@ export type Account = Identity & {
   keys: Partial<Record<Product, string>>
   reports: number[]
   roles: Role[]
+  suspendedMembership?: SuspendedMembership
 }
 export type Entry = Omit<Article, 'writer' | 'liked'> & { by: string; created?: number }
 export type State = {
@@ -167,11 +169,13 @@ export class Workspace {
             migrated = true
           }
           const author = state.authors[account.id]
-          const guest = account.roles.includes('guest') && !account.roles.includes('banned')
+          const banned = account.roles.includes('banned')
+          const guest = account.roles.includes('guest') && !banned
           if (author && author.guest !== guest) {
             author.guest = guest
             migrated = true
           }
+          if (banned && suspendMembership(account)) migrated = true
         }
       } catch (error) {
         if (!missing(error)) throw error

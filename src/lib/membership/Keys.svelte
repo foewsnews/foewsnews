@@ -9,33 +9,61 @@
   let { user }: { user: Viewer } = $props()
   let secrets = $state<Partial<Record<Product, string>>>({})
   let ask = $state<{ product: Product; operation: 'rotate' | 'revoke' } | null>(null)
-  let busy = $state(false),
-    message = $state(''),
-    error = $state('')
+  let busy = $state(false)
+  type Feedback = { text: string; tone: 'success' | 'error' }
+  let feedback = $state<Partial<Record<Product, Feedback>>>({})
   const timers = new Map<Product, ReturnType<typeof setTimeout>>()
+  const feedbackTimers = new Map<Product, ReturnType<typeof setTimeout>>()
   function hide(product: Product) {
-    clearTimeout(timers.get(product))
+    const timer = timers.get(product)
+    if (timer) clearTimeout(timer)
+    timers.delete(product)
     delete secrets[product]
   }
   function hideAll() {
     products.forEach(hide)
   }
-  onDestroy(hideAll)
+  function clearFeedback(product: Product) {
+    const timer = feedbackTimers.get(product)
+    if (timer) clearTimeout(timer)
+    feedbackTimers.delete(product)
+    delete feedback[product]
+  }
+  function notify(product: Product, text: string, tone: Feedback['tone'] = 'success') {
+    clearFeedback(product)
+    feedback[product] = { text, tone }
+    feedbackTimers.set(
+      product,
+      setTimeout(() => {
+        delete feedback[product]
+        feedbackTimers.delete(product)
+      }, 3600)
+    )
+  }
+  onDestroy(() => {
+    hideAll()
+    for (const timer of feedbackTimers.values()) clearTimeout(timer)
+    feedbackTimers.clear()
+  })
   async function key(product: Product, operation: 'reveal' | 'rotate' | 'revoke') {
     if (busy) return
-    error = ''
-    message = ''
+    clearFeedback(product)
     busy = true
     hide(product)
     const outcome = await send({ kind: 'key', product, operation })
-    if (!outcome.ok) error = outcome.errors.form
+    if (!outcome.ok) notify(product, outcome.errors.form, 'error')
     else if (operation === 'reveal') {
       secrets[product] = outcome.key
       timers.set(
         product,
-        setTimeout(() => hide(product), 30000)
+        setTimeout(() => {
+          delete secrets[product]
+          timers.delete(product)
+        }, 30000)
       )
-    } else message = product + (operation === 'rotate' ? ' key generated.' : ' key revoked.')
+    } else {
+      notify(product, product + (operation === 'rotate' ? ' key generated.' : ' key revoked.'))
+    }
     busy = false
     ask = null
   }
@@ -44,9 +72,9 @@
     if (!value) return
     try {
       await navigator.clipboard.writeText(value)
-      message = 'Key copied.'
+      notify(product, 'Key copied.')
     } catch {
-      error = 'Select the key and copy it manually.'
+      notify(product, 'Select the key and copy it manually.', 'error')
     }
   }
 </script>
@@ -57,7 +85,16 @@
   <p class="small">Each tool has its own key. Replacing one leaves the other working.</p>
   {#each products as product (product)}
     <div class="key stack tight">
-      <h3 class="mono">{product}</h3>
+      <div class="key-heading">
+        <h3 class="mono">{product}</h3>
+        {#if feedback[product]}
+          <span
+            class={['feedback', 'small', feedback[product].tone]}
+            role={feedback[product].tone === 'error' ? 'alert' : 'status'}
+            aria-live="polite">{feedback[product].text}</span
+          >
+        {/if}
+      </div>
       {#if user.keys[product]}
         <div class="between">
           <code>{secrets[product] ?? product + '_••••••••••••••••••••'}</code>
@@ -101,15 +138,13 @@
       {/if}
     </div>
   {/each}
-  {#if message}<span class="good small" role="status">{message}</span>{/if}
-  {#if error}<span class="notice" role="alert">{error}</span>{/if}
 </section>
 {#if ask}
   <Dialog label="Change API key" art="transistor" close={() => (ask = null)}>
     <h2>{ask.operation === 'rotate' ? 'Replace' : 'Revoke'} the {ask.product} key?</h2>
     <p>Anything using the old key will stop working immediately.</p>
     <div class="row">
-      <button class="pill danger" disabled={busy} onclick={() => ask && key(ask.product, ask.operation)}
+      <button class="pill primary" disabled={busy} onclick={() => ask && key(ask.product, ask.operation)}
         >Confirm</button
       ><button class="pill" onclick={() => (ask = null)}>Cancel</button>
     </div>
@@ -120,6 +155,26 @@
   .key {
     border-top: 1px solid var(--line);
     padding-top: 18px;
+  }
+  .key-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+  .feedback {
+    animation: feedback-in 0.18s var(--ease) both;
+  }
+  .feedback.success {
+    color: var(--green);
+  }
+  .feedback.error {
+    color: var(--rose);
+  }
+  @keyframes feedback-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   code {
     color: var(--aqua);

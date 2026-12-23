@@ -18,6 +18,7 @@ import { topics } from '../catalog'
 import { commandSchema, issues, type Command } from '../validate'
 import { Workspace, passwordMatches, encodePassword, type State, type Entry } from './repository'
 import { roleChangeIssue } from './roles'
+import { restoreMembership, suspendMembership } from './membership'
 import type { Newsroom } from './port'
 
 function viewerFor(state: State): Viewer {
@@ -90,13 +91,19 @@ async function apply(
     const issue = roleChangeIssue(s.accounts, user.id, c.id, c.roles)
     if (issue) return fail(issue)
     const target = s.accounts[c.id]
+    const wasBanned = target.roles.includes('banned')
+    const willBeBanned = c.roles.includes('banned')
+
+    if (!wasBanned && willBeBanned) suspendMembership(target)
+    else if (wasBanned && !willBeBanned) restoreMembership(target)
+
     target.roles = [...c.roles]
     target.label = c.roles.map((role) => roleNames[role]).join(' + ') || 'Reader'
     const author = s.authors[target.id]
     if (author) author.guest = target.roles.includes('guest') && !target.roles.includes('banned')
     return ok
   }
-  if (caps.readOnly) return fail(noPermission)
+  if (caps.readOnly && c.kind !== 'settings') return fail(noPermission)
   const acceptsProof = c.kind === 'verify' || (c.kind === 'publish' && c.original)
   if ((uploads.length && c.kind !== 'publish') || (proof.length && !acceptsProof))
     return fail('Unexpected attachments.')
@@ -252,10 +259,10 @@ export function localNewsroom(db: Workspace): Newsroom {
               : { ...p, verification: null, resources: [], files: [] }
           )
         const deleted = all.filter((p) => actionsFor(viewer, p).restore)
-        const personas = Object.values(s.accounts).map(({ id, label, name }) => ({
+        const personas = Object.values(s.accounts).map(({ id, name, roles }) => ({
           id,
-          label: caps.admin ? label : 'Account',
-          name
+          name,
+          roles: caps.admin || id === viewer.id ? [...roles] : null
         }))
         const managedAccounts = caps.admin && includeDirectory
           ? Object.values(s.accounts)

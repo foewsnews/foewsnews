@@ -46,7 +46,7 @@ export type Overview = {
   viewer: Viewer
   stories: Story[]
   deleted: Story[]
-  personas: { id: string; name: string; label: string }[]
+  personas: { id: string; name: string; roles: Role[] | null }[]
   managedAccounts?: AdminPersona[]
   seed: number
   edition: string
@@ -57,11 +57,12 @@ export type Outcome =
 
 export function access(user: Viewer) {
   const readOnly = user.roles.includes('banned')
-  const guest = user.roles.includes('guest')
+  const guest = !readOnly && user.roles.includes('guest')
   const admin = !readOnly && user.roles.includes('admin')
   const checker = !readOnly && user.roles.includes('checker')
-  const originals = admin || guest || user.tier !== 'free'
-  return { readOnly, guest, admin, checker, originals, tools: !readOnly && user.tier === 'pro' }
+  const originals = !readOnly && (admin || guest || user.tier !== 'free')
+  const tools = !readOnly && user.tier === 'pro'
+  return { readOnly, guest, admin, checker, originals, tools }
 }
 
 export function actionsFor(user: Viewer, story: Story) {
@@ -102,7 +103,7 @@ export const products = ['quotidiano', 'giornalista'] as const
 export const roster = ['Elena Fischer', 'Foews Fact-Check Team']
 export const contact = 'contact@foews.com'
 export const limit = 10 * 1024 * 1024
-export const noPermission = 'This account can only read stories.'
+export const noPermission = 'This account is restricted from publishing, reactions, reports and member tools.'
 export const roleNames: Record<Role, string> = {
   admin: 'Administrator',
   checker: 'Verifier',
