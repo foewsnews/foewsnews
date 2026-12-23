@@ -66,6 +66,7 @@
 <div class={['holder', { open }]}>
   <article
     class="story"
+    class:deleted={story.deleted}
     onpointerdown={start}
     onpointerup={finish}
     onpointercancel={() => (gesture = null)}
@@ -87,7 +88,6 @@
       <footer>
         {#if story.deleted}
           <span class="by"><Avatar art={story.writer.avatar} size={24} />{story.writer.name}</span>
-          <button class="pill" disabled={busy} onclick={restore}>Restore</button>
         {:else}
           <a class="by" href={'/writers/' + story.writer.id}
             ><Avatar art={story.writer.avatar} size={24} /><span>{story.writer.name}</span
@@ -100,7 +100,11 @@
         {/if}
       </footer>
     </div>
-    {#if hasActions}
+    {#if story.deleted}
+      <div class="restore">
+        <button class="pill" disabled={busy} onclick={restore}>Restore</button>
+      </div>
+    {:else if hasActions}
       <button
         class="lip"
         aria-expanded={open}
@@ -253,6 +257,12 @@
     gap: 7px;
     flex: none;
   }
+  .restore {
+    display: flex;
+    grid-area: 1 / 3;
+    align-self: center;
+    margin-right: calc(var(--pad) + 10px);
+  }
   .lip {
     position: absolute;
     right: 0;
@@ -341,6 +351,20 @@
     .cover {
       height: clamp(108px, 33vw, 162px);
       border-radius: 20px 20px 0 0;
+    }
+    .story.deleted {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .deleted .cover {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+    .restore {
+      grid-area: 1 / 2 / 3;
+      margin-right: var(--pad);
+      background: inherit;
+      border-radius: 100px;
+      z-index: 1;
     }
     .main {
       padding: var(--pad);

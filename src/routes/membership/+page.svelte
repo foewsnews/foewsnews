@@ -93,8 +93,8 @@
     <article class="tool-card panel">
       <div class="tool-art">
         <img
-          src="/tools/quotidiano.webp"
-          alt="Foews mark framed by magenta and cyan ginkgo leaves"
+          src="/tools/giornalista.webp"
+          alt="Foews mark surrounded by pink and blue cherry blossoms"
           width="1536"
           height="1536"
           loading="lazy"
@@ -113,8 +113,8 @@
     <article class="tool-card panel">
       <div class="tool-art">
         <img
-          src="/tools/giornalista.webp"
-          alt="Foews mark surrounded by pink and blue cherry blossoms"
+          src="/tools/quotidiano.webp"
+          alt="Foews mark framed by magenta and cyan ginkgo leaves"
           width="1536"
           height="1536"
           loading="lazy"
