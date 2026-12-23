@@ -239,7 +239,7 @@ async function apply(
 
 export function localNewsroom(db: Workspace): Newsroom {
   return {
-    overview: () =>
+    overview: (includeDirectory = false) =>
       db.transaction(async (s) => {
         const viewer = viewerFor(s)
         const caps = access(viewer)
@@ -257,13 +257,12 @@ export function localNewsroom(db: Workspace): Newsroom {
           label: caps.admin ? label : 'Account',
           name
         }))
-        const managedAccounts = caps.admin
+        const managedAccounts = caps.admin && includeDirectory
           ? Object.values(s.accounts)
-              .map(({ id, name, email, tier, roles }) => ({
+              .map(({ id, name, avatar, roles }) => ({
                 id,
                 name,
-                email,
-                tier,
+                avatar,
                 roles: [...roles]
               }))
               .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))

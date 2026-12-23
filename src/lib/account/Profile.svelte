@@ -356,20 +356,18 @@
     gap: 9px;
     width: fit-content;
     max-width: 100%;
-    padding: 7px 11px;
+    padding: 0;
     color: #f6f6f9;
-    background: #ffffff0b;
-    border: 1px solid #ffffff15;
-    border-radius: 11px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
   }
   .phone-entry.missing {
     color: #aeb0bd;
-    background: #ffffff07;
-    border-color: #ffffff12;
+    background: transparent;
   }
   .phone-entry:hover {
-    background: #ffffff10;
-    border-color: #ffffff25;
+    background: transparent;
   }
   .phone-entry .editable {
     color: #f6f6f9;

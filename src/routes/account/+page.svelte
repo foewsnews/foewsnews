@@ -1,7 +1,6 @@
 <script lang="ts">
   import Profile from '$lib/account/Profile.svelte'
   import Feed from '$lib/reading/Feed.svelte'
-  import RoleManager from '$lib/account/RoleManager.svelte'
   import { access, plans } from '$lib/domain'
   import Chevron from '$lib/ui/Chevron.svelte'
   import type { PageProps } from './$types'
@@ -15,7 +14,6 @@
 
 <svelte:head><title>Account • Foews</title></svelte:head>
 {#key user.id}<Profile {user} />{/key}
-{#if caps.admin}<RoleManager members={data.managedAccounts ?? []} viewerId={user.id} />{/if}
 {#if !caps.readOnly}
   <a class="plan between panel" href="/membership">
     <div>

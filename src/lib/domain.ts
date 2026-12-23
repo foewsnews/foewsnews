@@ -9,8 +9,7 @@ export type Writer = { id: string; name: string; avatar: Art; guest: boolean }
 export type AdminPersona = {
   id: string
   name: string
-  email: string
-  tier: Tier
+  avatar: Art
   roles: Role[]
 }
 export type Viewer = Identity & {

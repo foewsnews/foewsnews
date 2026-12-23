@@ -177,16 +177,16 @@
     right: 7%;
     top: 44%;
     transform: translateY(-50%);
-    width: 28%;
-    height: 65%;
+    width: 35%;
+    height: 81.25%;
     object-fit: contain;
     opacity: 0.92;
     filter: drop-shadow(0 6px 24px #0008);
     z-index: -1;
   }
   .map.world {
-    width: 31%;
-    right: 5.5%;
+    width: 39%;
+    right: 3.5%;
   }
   .hero-copy {
     max-width: 60%;
@@ -277,13 +277,13 @@
     }
     .map {
       right: 3.5%;
-      width: 32%;
-      height: 53%;
+      width: 40%;
+      height: 66.25%;
       top: 38%;
     }
     .map.world {
-      width: 35%;
-      right: 3%;
+      width: 44%;
+      right: 2%;
     }
     .hero-copy {
       max-width: 62%;
