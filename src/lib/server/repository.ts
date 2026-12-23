@@ -4,7 +4,16 @@ import { join } from 'node:path'
 import { randomUUID, randomInt, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import fixtures from './fixtures.json'
-import type { Article, Identity, Product, Role, Tier, Writer, Attachment } from '../domain'
+import {
+  roleNames,
+  type Article,
+  type Identity,
+  type Product,
+  type Role,
+  type Tier,
+  type Writer,
+  type Attachment
+} from '../domain'
 import { rolesFor } from './roles'
 
 const derive = promisify(scrypt)
@@ -39,6 +48,43 @@ export type State = {
   reports: { story: number; text: string }[]
   seed: number
 }
+async function ensureAuthorAccounts(state: State): Promise<boolean> {
+  const existingHash = Object.values(state.accounts)[0]?.hash
+  const sharedHash = existingHash ?? (await encodePassword('Foews!Reader42'))
+  let changed = false
+
+  for (const author of Object.values(state.authors)) {
+    if (Object.hasOwn(state.accounts, author.id)) continue
+
+    const addressId = author.id.toLowerCase().replace(/[^a-z0-9._-]/g, '-')
+    const email = `${addressId}@example.com`
+    const roles: Role[] = author.guest ? ['guest'] : []
+
+    state.accounts[author.id] = {
+      id: author.id,
+      login: email,
+      label: 'Reader',
+      email,
+      name: author.name,
+      avatar: author.avatar,
+      country: '',
+      phone: '',
+      tier: 'free',
+      roles,
+      hash: sharedHash,
+      keys: {},
+      liked: [],
+      compact: false,
+      excerpts: true,
+      reports: []
+    }
+    author.guest = roles.includes('guest')
+    changed = true
+  }
+
+  return changed
+}
+
 async function initialize(): Promise<State> {
   const authors = Object.fromEntries(
     structuredClone(fixtures.authors as Writer[]).map((w) => [w.id, w])
@@ -46,9 +92,9 @@ async function initialize(): Promise<State> {
   const members = [
     ['alex-morgan', 'alex.morgan@example.com', 'Reader'],
     ['maya-chen', 'maya.chen@example.com', 'Administrator'],
-    ['elena-fischer', 'elena.fischer@example.com', 'Fact-checker'],
+    ['elena-fischer', 'elena.fischer@example.com', 'Verifier'],
     ['jordan-blake', 'jordan.blake@example.com', 'Guest'],
-    ['dave-wilson', 'admin@foews.example', 'Admin + fact-checker'],
+    ['dave-wilson', 'admin@foews.example', 'Administrator + Verifier'],
     ['theo-park', 'banned@foews.example', 'Read only']
   ]
   const hash = await encodePassword('Foews!Reader42')
@@ -115,6 +161,11 @@ export class Workspace {
             account.roles = rolesFor(account.login)
             migrated = true
           }
+          const label = account.roles.map((role) => roleNames[role]).join(' + ') || 'Reader'
+          if (account.label !== label) {
+            account.label = label
+            migrated = true
+          }
           const author = state.authors[account.id]
           const guest = account.roles.includes('guest') && !account.roles.includes('banned')
           if (author && author.guest !== guest) {
@@ -127,6 +178,7 @@ export class Workspace {
         fresh = true
         state = await initialize()
       }
+      migrated = (await ensureAuthorAccounts(state)) || migrated
       const { result, save } = await fn(state)
       if (save || fresh || migrated) {
         const temp = file + '.' + randomUUID()

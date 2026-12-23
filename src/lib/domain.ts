@@ -105,7 +105,7 @@ export const limit = 10 * 1024 * 1024
 export const noPermission = 'This account can only read stories.'
 export const roleNames: Record<Role, string> = {
   admin: 'Administrator',
-  checker: 'Fact-checker',
+  checker: 'Verifier',
   guest: 'Guest',
   banned: 'Banned'
 }

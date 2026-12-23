@@ -246,9 +246,9 @@ fieldset {
 }
 .role-guest,
 .guest {
-  color: #d7c7ff;
-  background: #ad91ff15;
-  border-color: #b69aff38;
+  color: #f0d48e;
+  background: #e2b54b18;
+  border-color: #e2b54b45;
 }
 .role-banned {
   color: #ffb0b5;
