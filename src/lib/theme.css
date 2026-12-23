@@ -234,10 +234,41 @@ fieldset {
   font-size: 11px;
   border: 1px solid var(--line);
 }
+.role-admin {
+  color: #b7d7ff;
+  background: #71acff16;
+  border-color: #81b8ff38;
+}
+.role-checker {
+  color: #a9efce;
+  background: #73e6b116;
+  border-color: #73e6b13b;
+}
+.role-guest,
 .guest {
-  background: #ffc77512;
-  color: #ffd9a1;
-  border-color: #ffc77536;
+  color: #d7c7ff;
+  background: #ad91ff15;
+  border-color: #b69aff38;
+}
+.role-banned {
+  color: #ffb0b5;
+  background: #ff747b18;
+  border-color: #ff747b40;
+}
+.tier-free {
+  color: #c3c5d0;
+  background: #ffffff09;
+  border-color: #ffffff20;
+}
+.tier-originals {
+  color: #f2c5da;
+  background: #ef9fc015;
+  border-color: #ef9fc034;
+}
+.tier-pro {
+  color: #f2dfb6;
+  background: #d4b16a15;
+  border-color: #d4b16a38;
 }
 .accent {
   color: var(--aqua);

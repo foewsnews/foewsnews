@@ -4,6 +4,7 @@ import {
   actionsFor,
   limit,
   products,
+  roleNames,
   noPermission,
   type Article,
   type Outcome,
@@ -16,7 +17,7 @@ import { artwork, cycle } from '../art'
 import { topics } from '../catalog'
 import { commandSchema, issues, type Command } from '../validate'
 import { Workspace, passwordMatches, encodePassword, type State, type Entry } from './repository'
-import { rolesFor } from './roles'
+import { roleChangeIssue } from './roles'
 import type { Newsroom } from './port'
 
 function viewerFor(state: State): Viewer {
@@ -29,7 +30,7 @@ function viewerFor(state: State): Viewer {
     country: a.country,
     email: a.email,
     tier: a.tier,
-    roles: rolesFor(a.login),
+    roles: [...a.roles],
     compact: a.compact,
     excerpts: a.excerpts,
     keys: { quotidiano: !!a.keys.quotidiano, giornalista: !!a.keys.giornalista }
@@ -39,7 +40,9 @@ function present(state: State, entry: Entry): Story {
   const { by, body: _body, created, ...rest } = entry
   const liked = state.accounts[state.active].liked.includes(entry.id)
   const published = created ? age(Date.now() - created) : rest.published
-  return { ...rest, writer: state.authors[by], liked, published }
+  const writer = state.authors[by]
+  const visibleWriter = access(viewerFor(state)).admin ? writer : { ...writer, guest: false }
+  return { ...rest, writer: visibleWriter, liked, published }
 }
 function age(ms: number) {
   const min = Math.floor(ms / 60000)
@@ -81,6 +84,16 @@ async function apply(
   if (c.kind === 'switch') {
     if (!Object.hasOwn(s.accounts, c.id)) return fail('Choose an account from the list.')
     s.active = c.id
+    return ok
+  }
+  if (c.kind === 'roles') {
+    const issue = roleChangeIssue(s.accounts, user.id, c.id, c.roles)
+    if (issue) return fail(issue)
+    const target = s.accounts[c.id]
+    target.roles = [...c.roles]
+    target.label = c.roles.map((role) => roleNames[role]).join(' + ') || 'Reader'
+    const author = s.authors[target.id]
+    if (author) author.guest = target.roles.includes('guest') && !target.roles.includes('banned')
     return ok
   }
   if (caps.readOnly) return fail(noPermission)
@@ -125,6 +138,8 @@ async function apply(
       return ok
     case 'membership':
       if (c.tier === account.tier) return ok
+      if (caps.guest && c.tier === 'originals')
+        return fail('Guest access already includes Originals. Pro is available as an upgrade.')
       if (c.tier !== 'free' && c.payment !== 'test-card') return fail('Complete checkout to continue.')
       account.tier = c.tier
       account.keys = {}
@@ -227,6 +242,7 @@ export function localNewsroom(db: Workspace): Newsroom {
     overview: () =>
       db.transaction(async (s) => {
         const viewer = viewerFor(s)
+        const caps = access(viewer)
         const all = s.posts.map((entry) => present(s, entry))
         const stories = all
           .filter((p) => !p.deleted)
@@ -236,13 +252,29 @@ export function localNewsroom(db: Workspace): Newsroom {
               : { ...p, verification: null, resources: [], files: [] }
           )
         const deleted = all.filter((p) => actionsFor(viewer, p).restore)
-        const personas = Object.values(s.accounts).map(({ id, label, name }) => ({ id, label, name }))
+        const personas = Object.values(s.accounts).map(({ id, label, name }) => ({
+          id,
+          label: caps.admin ? label : 'Account',
+          name
+        }))
+        const managedAccounts = caps.admin
+          ? Object.values(s.accounts)
+              .map(({ id, name, email, tier, roles }) => ({
+                id,
+                name,
+                email,
+                tier,
+                roles: [...roles]
+              }))
+              .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
+          : undefined
         return {
           result: {
             viewer,
             stories,
             deleted,
             personas,
+            managedAccounts,
             seed: s.seed,
             edition: new Date().toISOString().slice(0, 10)
           }

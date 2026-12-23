@@ -5,6 +5,7 @@
   import Photo from '../ui/Photo.svelte'
   import Dialog from '../ui/Dialog.svelte'
   import Chevron from '../ui/Chevron.svelte'
+  import Phone from '@lucide/svelte/icons/phone'
   import Password from './Password.svelte'
   import { send } from '../client'
   import { identitySchema, issues } from '../validate'
@@ -121,14 +122,14 @@
     <div class="details">
       <div class="row">
         {#each user.roles as role (role)}
-          {#if role === 'banned'}<button class="badge danger" onclick={() => (restricted = true)}
+          {#if role === 'banned'}<button class="badge role-banned" onclick={() => (restricted = true)}
               >Banned</button
             >
-          {:else}<span class={['badge', { guest: role === 'guest' }]}>{roleNames[role]}</span>{/if}
+          {:else}<span class={['badge', 'role-' + role]}>{roleNames[role]}</span>{/if}
         {/each}
-        {#if !readOnly}<a href="/membership" class="badge"
-            >{user.tier === 'pro' ? 'Pro' : user.tier === 'originals' ? 'Originals' : 'Free'}</a
-          >{/if}
+        <a href="/membership" class={['badge', 'tier-' + user.tier]}
+          >{user.tier === 'pro' ? 'Pro' : user.tier === 'originals' ? 'Originals' : 'Free'}</a
+        >
         <span class="good small" role="status">{message}</span>
       </div>
       <form
@@ -199,21 +200,21 @@
           {#if errors.country}<span class="error">{errors.country}</span>{/if}
           {#if errors.phone}<span class="error">{errors.phone}</span>{/if}
         {:else}
-          <button
-            class={['editable', { missing: !user.phone }]}
-            type="button"
-            disabled={readOnly}
-            onclick={() => start('phone')}
-            >{user.phone
-              ? user.country + ' ' + user.phone
-              : readOnly
-                ? 'No phone number'
-                : 'Add phone number'}</button
-          >
+          <div class={['phone-entry', { missing: !user.phone }]}>
+            <Phone size={16} aria-hidden="true" />
+            <button
+              class="editable"
+              type="button"
+              disabled={readOnly}
+              onclick={() => start('phone')}
+              >{user.phone
+                ? user.country + ' ' + user.phone
+                : readOnly
+                  ? 'No phone number'
+                  : 'Add phone number'}</button
+            >
+          </div>
         {/if}
-        <div class={['small', user.phone ? 'good' : 'warn']}>
-          {user.phone ? 'Two-factor authentication on' : 'Two-factor authentication off'}
-        </div>
         {#if editing}
           <div class="row save">
             <button type="submit" class="pill primary" disabled={busy || rotating}>Save</button><button
@@ -349,11 +350,37 @@
   .editable:hover:not(:disabled) {
     color: var(--aqua);
   }
-  .editable.missing {
-    color: var(--mustard);
-    border-bottom: 1px dashed #e2b54b8f;
-    border-radius: 0;
+  .phone-entry {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 7px 11px;
+    color: #f6f6f9;
+    background: #ffffff0b;
+    border: 1px solid #ffffff15;
+    border-radius: 11px;
+  }
+  .phone-entry.missing {
+    color: #aeb0bd;
+    background: #ffffff07;
+    border-color: #ffffff12;
+  }
+  .phone-entry:hover {
+    background: #ffffff10;
+    border-color: #ffffff25;
+  }
+  .phone-entry .editable {
+    color: #f6f6f9;
     font-size: 14px;
+    min-height: 25px;
+  }
+  .phone-entry.missing .editable {
+    color: #c1c3ce;
+  }
+  .phone-entry .editable:hover:not(:disabled) {
+    color: var(--aqua);
   }
   .phone {
     display: grid;
@@ -374,7 +401,7 @@
     font-size: 16px;
   }
   .phone:has(input:placeholder-shown) input {
-    border-color: var(--mustard);
+    border-color: var(--line);
   }
   @media (max-width: 680px) {
     .identity {

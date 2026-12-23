@@ -143,6 +143,14 @@ export const commandSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('settings'), compact: z.boolean(), excerpts: z.boolean() }),
   z.object({ kind: z.literal('switch'), id: z.string() }),
   z.object({
+    kind: z.literal('roles'),
+    id: z.string().min(1).max(128),
+    roles: z
+      .array(z.enum(['admin', 'checker', 'guest', 'banned']))
+      .max(4)
+      .refine((roles) => new Set(roles).size === roles.length, 'Choose each role only once.')
+  }),
+  z.object({
     kind: z.literal('password'),
     current: z.string().min(1, 'Enter your current password.').max(256, 'Use up to 256 characters.'),
     next: plain

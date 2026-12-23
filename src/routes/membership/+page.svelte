@@ -51,7 +51,11 @@
   {#if teaser && !caps.originals}<div class="row interest">
       <span class="badge">Original</span>{teaser.title}
     </div>{/if}
-  {#if caps.admin}<p>Editorial access already includes every Original.</p>{/if}
+  {#if caps.admin}
+    <p>Editorial access already includes every Original.</p>
+  {:else if caps.guest}
+    <p>Guest access includes every Original. Pro is available as an optional upgrade.</p>
+  {/if}
   <div class="plans">
     {#each tiers as tier (tier)}
       <section class="plan panel">
@@ -77,12 +81,10 @@
                 onclick={() => (confirm = true)}>Cancel membership</button
               >
             </div>
-          {:else if tier === 'originals' && caps.admin && user.tier === 'free'}<a
-              class="pill"
-              href="/originals">Read Originals</a
-            >
+          {:else if tier === 'originals' && (caps.admin || caps.guest)}
+            <a class="pill" href="/originals">Read Originals</a>
           {:else}<button
-              class={'pill ' + (tier === 'pro' ? 'primary' : '')}
+              class="pill primary"
               onclick={() => (checkout = tier)}>Choose {plans[tier].name}<Chevron /></button
             >{/if}
         </div>

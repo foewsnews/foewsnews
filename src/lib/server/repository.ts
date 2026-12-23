@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { randomUUID, randomInt, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import fixtures from './fixtures.json'
-import type { Article, Identity, Product, Tier, Writer, Attachment } from '../domain'
+import type { Article, Identity, Product, Role, Tier, Writer, Attachment } from '../domain'
 import { rolesFor } from './roles'
 
 const derive = promisify(scrypt)
@@ -28,6 +28,7 @@ export type Account = Identity & {
   excerpts: boolean
   keys: Partial<Record<Product, string>>
   reports: number[]
+  roles: Role[]
 }
 export type Entry = Omit<Article, 'writer' | 'liked'> & { by: string; created?: number }
 export type State = {
@@ -63,6 +64,7 @@ async function initialize(): Promise<State> {
       country: '',
       phone: '',
       tier: 'free',
+      roles: rolesFor(login),
       hash,
       keys: {},
       liked: [],
@@ -72,7 +74,9 @@ async function initialize(): Promise<State> {
     }
   }
   for (const person of Object.values(authors))
-    if (accounts[person.id]) person.guest = rolesFor(accounts[person.id].login).includes('guest')
+    if (accounts[person.id])
+      person.guest =
+        accounts[person.id].roles.includes('guest') && !accounts[person.id].roles.includes('banned')
   return {
     active: members[0][0],
     authors,
@@ -103,15 +107,28 @@ export class Workspace {
       const file = join(this.root, 'state.json')
       let state: State
       let fresh = false
+      let migrated = false
       try {
         state = JSON.parse(await readFile(file, 'utf-8'))
+        for (const account of Object.values(state.accounts)) {
+          if (!Array.isArray(account.roles)) {
+            account.roles = rolesFor(account.login)
+            migrated = true
+          }
+          const author = state.authors[account.id]
+          const guest = account.roles.includes('guest') && !account.roles.includes('banned')
+          if (author && author.guest !== guest) {
+            author.guest = guest
+            migrated = true
+          }
+        }
       } catch (error) {
         if (!missing(error)) throw error
         fresh = true
         state = await initialize()
       }
       const { result, save } = await fn(state)
-      if (save || fresh) {
+      if (save || fresh || migrated) {
         const temp = file + '.' + randomUUID()
         try {
           await writeFile(temp, JSON.stringify(state), { mode: 0o600 })

@@ -69,7 +69,6 @@
     {:else}<p>
         Your fact-check is live. Readers can now see the sources you used to verify this story.
       </p>{/if}
-    <span class="kicker">The Foews team</span>
     <button class="pill primary" onclick={close}>Done</button>
   {:else}
     <h2>{titles[action]}</h2>

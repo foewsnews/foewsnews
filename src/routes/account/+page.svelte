@@ -1,6 +1,7 @@
 <script lang="ts">
   import Profile from '$lib/account/Profile.svelte'
   import Feed from '$lib/reading/Feed.svelte'
+  import RoleManager from '$lib/account/RoleManager.svelte'
   import { access, plans } from '$lib/domain'
   import Chevron from '$lib/ui/Chevron.svelte'
   import type { PageProps } from './$types'
@@ -14,18 +15,27 @@
 
 <svelte:head><title>Account • Foews</title></svelte:head>
 {#key user.id}<Profile {user} />{/key}
+{#if caps.admin}<RoleManager members={data.managedAccounts ?? []} viewerId={user.id} />{/if}
 {#if !caps.readOnly}
   <a class="plan between panel" href="/membership">
     <div>
-      <h2>{user.tier === 'free' ? 'Foews Originals' : 'Foews ' + plans[user.tier].name}</h2>
+      <h2>
+        {caps.guest && user.tier === 'free'
+          ? 'Guest access'
+          : user.tier === 'free'
+            ? 'Foews Originals'
+            : 'Foews ' + plans[user.tier].name}
+      </h2>
       <p class="small">
         {caps.tools
           ? 'Manage membership and API keys'
           : caps.admin
             ? 'Editorial access included'
-            : user.tier === 'free'
-              ? 'Read every Original from €1.99 a month'
-              : 'Manage membership'}
+            : caps.guest
+              ? 'Guest access includes every Original'
+              : user.tier === 'free'
+                ? 'Read every Original from €1.99 a month'
+                : 'Manage membership'}
       </p>
     </div>
     <Chevron size={22} />

@@ -6,6 +6,13 @@ export type Role = 'admin' | 'checker' | 'guest' | 'banned'
 export type Topic = { id: string; name: string }
 export type Identity = { name: string; email: string; country: string; phone: string; avatar: Art }
 export type Writer = { id: string; name: string; avatar: Art; guest: boolean }
+export type AdminPersona = {
+  id: string
+  name: string
+  email: string
+  tier: Tier
+  roles: Role[]
+}
 export type Viewer = Identity & {
   id: string
   roles: Role[]
@@ -41,6 +48,7 @@ export type Overview = {
   stories: Story[]
   deleted: Story[]
   personas: { id: string; name: string; label: string }[]
+  managedAccounts?: AdminPersona[]
   seed: number
   edition: string
 }
@@ -51,9 +59,9 @@ export type Outcome =
 export function access(user: Viewer) {
   const readOnly = user.roles.includes('banned')
   const guest = user.roles.includes('guest')
-  const admin = !readOnly && !guest && user.roles.includes('admin')
-  const checker = !readOnly && !guest && user.roles.includes('checker')
-  const originals = admin || user.tier !== 'free'
+  const admin = !readOnly && user.roles.includes('admin')
+  const checker = !readOnly && user.roles.includes('checker')
+  const originals = admin || guest || user.tier !== 'free'
   return { readOnly, guest, admin, checker, originals, tools: !readOnly && user.tier === 'pro' }
 }
 
